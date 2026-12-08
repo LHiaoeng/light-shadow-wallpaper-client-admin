@@ -8,10 +8,12 @@ export type LanguageInfo = {
 
 export type SupportLanguage = Record<string, LanguageInfo>
 
+// 侧边栏短品牌名
+export const brandName = '面包集'
 // 项目标题
-export const projectTitle = 'Breadj Admin'
+export const projectTitle = '面包集控制台'
 // 项目描述
-export const projectDesc = '面包街后台管理系统'
+export const projectDesc = '多应用统一控制台'
 
 // Local Storage/ Session Storage 的 key 前缀 prefix
 export const storageKeyPrefix = 'breadj-admin/'
@@ -63,7 +65,7 @@ export const appSettings: ProSettings = {
   fixSiderbar: true,
   headerHeight: 48,
   iconfontUrl: '',
-  primaryColor: '#1890ff',
+  primaryColor: '#b8550a',
   splitMenus: false,
 
   // 布局内容默认都渲染

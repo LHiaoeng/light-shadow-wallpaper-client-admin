@@ -1,8 +1,10 @@
 {
   "clientLogin": {
     "brand": "面包集壁纸",
+    "showcaseHeadline": "每一帧桌面，都值得被收藏",
+    "showcaseSubline": "跨设备同步你的精选桌面壁纸收藏。",
     "loginTitle": "登录壁纸账号",
-    "loginDescription": "登录以同步云端收藏，完成后将自动返回桌面客户端。",
+    "loginDescription": "登录后同步云端收藏，完成后自动返回客户端。",
     "registerTitle": "注册壁纸账号",
     "registerDescription": "创建账号后将自动返回面包集壁纸桌面客户端。",
     "loginTab": "登录",

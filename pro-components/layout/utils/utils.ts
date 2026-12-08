@@ -1,6 +1,7 @@
 import type { MenuDataItem } from '../types'
 
 const themeConfig = {
+  breadj: '#b8550a',
   daybreak: '#1890ff',
   dust: '#F5222D',
   volcano: '#FA541C',

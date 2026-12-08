@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><%- title %></title>
@@ -9,13 +10,13 @@
   <body>
     <noscript>
       <div class="noscript-container">
-        Hi there! Please
+        请启用浏览器的
         <div class="noscript-enableJS">
-          <a href="https://www.enablejavascript.io/en" target="_blank" rel="noopener noreferrer">
-            <b>enable Javascript</b>
+          <a href="https://www.enablejavascript.io/zh" target="_blank" rel="noopener noreferrer">
+            <b>JavaScript</b>
           </a>
         </div>
-        in your browser to use <%- title %>, Out-of-the-box mid-stage front/design solution!
+        以正常使用 <%- title %>。
       </div>
     </noscript>
     <div id="app">
@@ -58,7 +59,7 @@
           margin: 0;
           padding: 0;
           color: rgba(0, 0, 0, 0.65);
-          color: #1890ff;
+          color: #b8550a;
           font-size: 14px;
           font-variant: tabular-nums;
           line-height: 1.5;
@@ -90,7 +91,7 @@
           display: block;
           width: 9px;
           height: 9px;
-          background-color: #1890ff;
+          background-color: #b8550a;
           border-radius: 100%;
           -webkit-transform: scale(0.75);
           -ms-transform: scale(0.75);
@@ -180,6 +181,14 @@
             transform: rotate(405deg);
           }
         }
+
+        @media (prefers-reduced-motion: reduce) {
+          .load-spin-dot-item,
+          .load-spin-dot-spin {
+            -webkit-animation: none;
+            animation: none;
+          }
+        }
       </style>
       <div
         style="
@@ -189,10 +198,10 @@
           justify-content: center;
           height: 100%;
           min-height: 420px;
-          background-color: #f4f7f9;
+          background: radial-gradient(circle at 50% 0%, #fff7ee 0%, #f7f7f9 58%, #f1f3f6 100%);
         "
       >
-        <img src="./src/assets/logo.png" alt="logo" width="90" />
+        <img src="./src/assets/breadj-logo.svg" alt="logo" width="64" height="64" />
         <div class="page-loading-warp">
           <div class="load-spin load-spin-lg load-spin-spinning">
             <span class="load-spin-dot load-spin-dot-spin">
@@ -203,7 +212,17 @@
             </span>
           </div>
         </div>
-        <div style="display: flex; align-items: center; justify-content: center; font-size: 28px; color: rgb(0 0 0 / 65%);"  >
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            color: #1f1f1f;
+          "
+        >
           <%- title %>
         </div>
       </div>

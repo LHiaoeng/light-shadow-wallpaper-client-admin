@@ -159,7 +159,7 @@ export const defaultSettings: ProSettings = {
   fixSiderbar: false,
   headerHeight: 48,
   iconfontUrl: '',
-  primaryColor: '#1890ff',
+  primaryColor: '#b8550a',
   splitMenus: false,
 
   // 布局内容默认都渲染

@@ -1,8 +1,10 @@
 {
   "clientLogin": {
     "brand": "BreadJ Wallpaper",
+    "showcaseHeadline": "Desktop frames worth keeping",
+    "showcaseSubline": "Sync your curated wallpaper favorites across devices.",
     "loginTitle": "Sign in to your account",
-    "loginDescription": "Sign in to sync your cloud favorites. You will return to the desktop app automatically.",
+    "loginDescription": "Sign in to sync favorites and return to the app.",
     "registerTitle": "Create your account",
     "registerDescription": "Create an account and return to BreadJ Wallpaper automatically.",
     "loginTab": "Sign in",

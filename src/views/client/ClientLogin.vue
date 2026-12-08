@@ -1,155 +1,178 @@
 <template>
   <main class="client-login">
-    <header class="client-login__topbar">
-      <div class="client-login__language">
-        <SelectLanguage />
-      </div>
-    </header>
-
-    <section class="client-login__stage">
-      <div class="client-login__card">
-        <header class="client-login__brand">
+    <aside class="client-login__showcase">
+      <img class="client-login__backdrop" src="@/assets/client-auth-backdrop.jpg" alt="" />
+      <div class="client-login__showcase-overlay">
+        <div class="client-login__brand-bar">
           <div class="client-login__brand-row">
             <img class="client-login__logo" src="@/assets/breadj-logo.svg" alt="" />
             <span class="client-login__brand-name">{{ rawI18nText('clientLogin.brand') }}</span>
           </div>
-          <h1 id="client-login-title">{{ rawI18nText(`clientLogin.${mode}Title`) }}</h1>
-          <p>{{ rawI18nText(`clientLogin.${mode}Description`) }}</p>
-        </header>
-
-        <div v-if="registrationSwitchVisible" class="client-login__mode-switch" role="tablist">
-          <button
-            type="button"
-            :class="{ active: mode === 'login' }"
-            role="tab"
-            :aria-selected="mode === 'login'"
-            @click="switchMode('login')"
-          >
-            {{ rawI18nText('clientLogin.loginTab') }}
-          </button>
-          <button
-            type="button"
-            :class="{ active: mode === 'register' }"
-            role="tab"
-            :aria-selected="mode === 'register'"
-            @click="switchMode('register')"
-          >
-            {{ rawI18nText('clientLogin.registerTab') }}
-          </button>
+          <div class="client-login__language client-login__language--mobile">
+            <SelectLanguage />
+          </div>
         </div>
 
-        <a-alert
-          v-if="registrationClosed"
-          class="client-login__notice"
-          type="warning"
-          show-icon
-          :message="rawI18nText('clientLogin.registrationClosed')"
-        />
+        <div class="client-login__statement">
+          <p class="client-login__showcase-headline">
+            {{ rawI18nText('clientLogin.showcaseHeadline') }}
+          </p>
+          <p class="client-login__showcase-subline">
+            {{ rawI18nText('clientLogin.showcaseSubline') }}
+          </p>
+        </div>
+      </div>
+    </aside>
 
-        <section class="client-login__form-wrap" aria-labelledby="client-login-title">
-          <a-form
-            ref="formRef"
-            :model="formState"
-            :rules="rules"
-            layout="vertical"
-            :required-mark="false"
-            @finish="submit"
-          >
-            <a-form-item
-              class="client-login__field"
-              name="username"
-              :label="rawI18nText('clientLogin.username')"
+    <section class="client-login__panel">
+      <header class="client-login__topbar">
+        <div class="client-login__language client-login__language--desktop">
+          <SelectLanguage />
+        </div>
+      </header>
+
+      <div class="client-login__stage">
+        <div class="client-login__content">
+          <header class="client-login__header">
+            <h1 id="client-login-title">{{ rawI18nText(`clientLogin.${mode}Title`) }}</h1>
+            <p>{{ rawI18nText(`clientLogin.${mode}Description`) }}</p>
+          </header>
+
+          <div v-if="registrationSwitchVisible" class="client-login__mode-switch" role="tablist">
+            <button
+              type="button"
+              :class="{ active: mode === 'login' }"
+              role="tab"
+              :aria-selected="mode === 'login'"
+              @click="switchMode('login')"
             >
-              <a-input
-                v-model:value="formState.username"
-                :aria-label="rawI18nText('clientLogin.username')"
-                :placeholder="rawI18nText('clientLogin.usernamePlaceholder')"
-                allow-clear
-                autocomplete="username"
-                autofocus
-                :maxlength="mode === 'register' ? 32 : 64"
-                size="large"
+              {{ rawI18nText('clientLogin.loginTab') }}
+            </button>
+            <button
+              type="button"
+              :class="{ active: mode === 'register' }"
+              role="tab"
+              :aria-selected="mode === 'register'"
+              @click="switchMode('register')"
+            >
+              {{ rawI18nText('clientLogin.registerTab') }}
+            </button>
+          </div>
+
+          <a-alert
+            v-if="registrationClosed"
+            class="client-login__notice"
+            type="warning"
+            show-icon
+            :message="rawI18nText('clientLogin.registrationClosed')"
+          />
+
+          <section class="client-login__form-wrap" aria-labelledby="client-login-title">
+            <a-form
+              ref="formRef"
+              :model="formState"
+              :rules="rules"
+              layout="vertical"
+              :required-mark="false"
+              @finish="submit"
+            >
+              <a-form-item
+                class="client-login__field"
+                name="username"
+                :label="rawI18nText('clientLogin.username')"
               >
-                <template #prefix>
-                  <user-outlined aria-hidden="true" />
-                </template>
-              </a-input>
-            </a-form-item>
+                <a-input
+                  v-model:value="formState.username"
+                  :aria-label="rawI18nText('clientLogin.username')"
+                  :placeholder="rawI18nText('clientLogin.usernamePlaceholder')"
+                  allow-clear
+                  autocomplete="username"
+                  autofocus
+                  :maxlength="mode === 'register' ? 32 : 64"
+                  size="large"
+                >
+                  <template #prefix>
+                    <user-outlined aria-hidden="true" />
+                  </template>
+                </a-input>
+              </a-form-item>
 
-            <a-form-item
-              class="client-login__field"
-              name="password"
-              :label="rawI18nText('clientLogin.password')"
-            >
-              <a-input-password
-                v-model:value="formState.password"
-                :aria-label="rawI18nText('clientLogin.password')"
-                :placeholder="rawI18nText('clientLogin.passwordPlaceholder')"
-                :autocomplete="mode === 'register' ? 'new-password' : 'current-password'"
-                :maxlength="mode === 'register' ? 64 : 256"
-                size="large"
+              <a-form-item
+                class="client-login__field"
+                name="password"
+                :label="rawI18nText('clientLogin.password')"
               >
-                <template #prefix>
-                  <lock-outlined aria-hidden="true" />
-                </template>
-              </a-input-password>
-            </a-form-item>
+                <a-input-password
+                  v-model:value="formState.password"
+                  :aria-label="rawI18nText('clientLogin.password')"
+                  :placeholder="rawI18nText('clientLogin.passwordPlaceholder')"
+                  :autocomplete="mode === 'register' ? 'new-password' : 'current-password'"
+                  :maxlength="mode === 'register' ? 64 : 256"
+                  size="large"
+                >
+                  <template #prefix>
+                    <lock-outlined aria-hidden="true" />
+                  </template>
+                </a-input-password>
+              </a-form-item>
 
-            <a-form-item
-              v-if="mode === 'register'"
-              class="client-login__field"
-              name="confirmPassword"
-              :label="rawI18nText('clientLogin.confirmPassword')"
-            >
-              <a-input-password
-                v-model:value="formState.confirmPassword"
-                :aria-label="rawI18nText('clientLogin.confirmPassword')"
-                :placeholder="rawI18nText('clientLogin.confirmPasswordPlaceholder')"
-                autocomplete="new-password"
-                maxlength="64"
-                size="large"
+              <a-form-item
+                v-if="mode === 'register'"
+                class="client-login__field"
+                name="confirmPassword"
+                :label="rawI18nText('clientLogin.confirmPassword')"
               >
-                <template #prefix>
-                  <lock-outlined aria-hidden="true" />
-                </template>
-              </a-input-password>
-            </a-form-item>
+                <a-input-password
+                  v-model:value="formState.confirmPassword"
+                  :aria-label="rawI18nText('clientLogin.confirmPassword')"
+                  :placeholder="rawI18nText('clientLogin.confirmPasswordPlaceholder')"
+                  autocomplete="new-password"
+                  maxlength="64"
+                  size="large"
+                >
+                  <template #prefix>
+                    <lock-outlined aria-hidden="true" />
+                  </template>
+                </a-input-password>
+              </a-form-item>
 
-            <p v-if="mode === 'register'" class="client-login__hint">
-              {{ rawI18nText('clientLogin.usernameRule') }}<br />{{
-                rawI18nText('clientLogin.passwordRule')
-              }}
-            </p>
-            <p v-if="mode === 'register'" class="client-login__note">
-              {{ rawI18nText('clientLogin.noRecoveryNote') }}
-            </p>
+              <p v-if="mode === 'register'" class="client-login__hint">
+                {{ rawI18nText('clientLogin.usernameRule') }}<br />{{
+                  rawI18nText('clientLogin.passwordRule')
+                }}
+              </p>
+              <p v-if="mode === 'register'" class="client-login__note">
+                {{ rawI18nText('clientLogin.noRecoveryNote') }}
+              </p>
 
-            <a-alert
-              v-if="errorText"
-              class="client-login__error"
-              type="error"
-              show-icon
-              :message="errorText"
-            />
+              <a-alert
+                v-if="errorText"
+                class="client-login__error"
+                type="error"
+                show-icon
+                :message="errorText"
+              />
 
-            <a-button
-              class="client-login__submit"
-              type="primary"
-              size="large"
-              html-type="submit"
-              :disabled="!transactionId"
-              :loading="busy"
-            >
-              {{ rawI18nText(`clientLogin.${mode}Submit`) }}
-            </a-button>
-          </a-form>
-        </section>
+              <a-button
+                class="client-login__submit"
+                type="primary"
+                size="large"
+                html-type="submit"
+                :disabled="!transactionId"
+                :loading="busy"
+              >
+                {{ rawI18nText(`clientLogin.${mode}Submit`) }}
+              </a-button>
+            </a-form>
+          </section>
+        </div>
       </div>
 
       <footer class="client-login__footer">
         <p>{{ rawI18nText('clientLogin.footerNote') }}</p>
       </footer>
     </section>
+
     <SliderCaptcha
       v-if="mode === 'register'"
       ref="captchaRef"
@@ -388,23 +411,116 @@ const register = async (captchaId: string) => {
 
 <style scoped>
 .client-login {
-  display: flex;
-  min-height: 100vh;
-  flex-direction: column;
+  display: grid;
+  min-height: 100dvh;
+  grid-template-columns: minmax(0, 1.25fr) minmax(430px, 490px);
+  background: #ffffff;
   overflow-x: hidden;
-  background: radial-gradient(circle at 50% 0%, #fff7ee 0%, #f7f7f9 52%, #f1f3f6 100%);
+}
+
+.client-login__showcase {
+  position: relative;
+  min-height: 100dvh;
+  background: #141920;
+  overflow: hidden;
+}
+
+.client-login__backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.client-login__showcase-overlay {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  height: 100%;
+  padding: 36px 44px 44px;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(
+    180deg,
+    rgb(15 23 32 / 54%) 0%,
+    rgb(15 23 32 / 4%) 32%,
+    rgb(15 23 32 / 4%) 62%,
+    rgb(15 23 32 / 74%) 100%
+  );
+}
+
+.client-login__brand-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.client-login__brand-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.client-login__logo {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.client-login__brand-name {
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.client-login__language--mobile {
+  display: none;
+}
+
+.client-login__statement {
+  max-width: 440px;
+}
+
+.client-login__showcase-headline {
+  margin: 0 0 8px;
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+
+.client-login__showcase-subline {
+  margin: 0;
+  color: rgb(255 255 255 / 82%);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.client-login__panel {
+  display: flex;
+  min-height: 100dvh;
+  padding: 24px 52px 28px;
+  flex-direction: column;
+  justify-content: space-between;
+  border-left: 1px solid rgb(15 23 42 / 8%);
+  background: #ffffff;
 }
 
 .client-login__topbar {
   display: flex;
-  width: 100%;
-  min-height: 48px;
-  padding: 12px 24px 0;
+  min-height: 36px;
   align-items: center;
   justify-content: flex-end;
 }
 
-.client-login__language :deep(.ant-dropdown-trigger) {
+.client-login__language--desktop :deep(.ant-dropdown-trigger) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -412,91 +528,105 @@ const register = async (captchaId: string) => {
   min-height: 36px;
   border-radius: 8px;
   color: #595959;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.client-login__language :deep(.ant-dropdown-trigger:hover) {
-  background-color: rgb(0 0 0 / 4%);
-  color: #1f1f1f;
+.client-login__language--desktop :deep(.ant-dropdown-trigger:hover) {
+  background-color: rgb(15 23 42 / 5%);
+  color: #141414;
 }
 
 .client-login__stage {
   display: flex;
   flex: 1;
-  padding: 16px 16px 40px;
-  flex-direction: column;
+  padding: 24px 0;
   align-items: center;
   justify-content: center;
 }
 
-.client-login__card {
-  width: min(416px, 100%);
-  box-sizing: border-box;
-  padding: 36px 32px 32px;
-  border: 1px solid rgb(15 23 42 / 8%);
-  border-radius: 14px;
-  background: #ffffff;
-  box-shadow: 0 12px 36px rgb(15 23 42 / 6%), 0 2px 6px rgb(15 23 42 / 3%);
+.client-login__content {
+  width: 100%;
+  max-width: 368px;
+  animation: client-form-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.client-login__brand {
-  margin-bottom: 28px;
-  text-align: center;
+.client-login__header {
+  margin-bottom: 24px;
 }
 
-.client-login__brand-row {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-
-.client-login__logo {
-  width: 48px;
-  height: 48px;
-  object-fit: contain;
-  flex-shrink: 0;
-}
-
-.client-login__brand-name {
-  color: #1f1f1f;
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+.client-login__header h1 {
+  margin: 0 0 8px;
+  color: #141414;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
   line-height: 1.2;
 }
 
-.client-login__brand h1 {
-  margin: 0 0 8px;
-  color: #1f1f1f;
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.client-login__brand p {
+.client-login__header p {
   margin: 0;
   color: #595959;
   font-size: 14px;
   line-height: 1.6;
 }
 
-.client-login__field {
+.client-login__mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 24px;
+  border-radius: 10px;
+  background: #f3f4f6;
+}
+
+.client-login__mode-switch button {
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #595959;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.client-login__mode-switch button:hover:not(.active) {
+  color: #141414;
+}
+
+.client-login__mode-switch button.active {
+  background: #ffffff;
+  color: #141414;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 10%), 0 1px 2px rgb(15 23 42 / 6%);
+}
+
+.client-login__notice {
   margin-bottom: 20px;
+  border-radius: 10px;
+}
+
+.client-login__field {
+  margin-bottom: 18px;
 }
 
 .client-login__field :deep(.ant-form-item-label > label) {
-  color: #262626;
+  color: #1f1f1f;
   font-size: 14px;
   font-weight: 500;
 }
 
 .client-login__field :deep(.ant-input-affix-wrapper) {
-  min-height: 44px;
-  border-radius: 8px;
+  min-height: 46px;
+  border-radius: 10px;
   border-color: #d9d9d9;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .client-login__field :deep(.ant-input-affix-wrapper:hover) {
@@ -506,116 +636,176 @@ const register = async (captchaId: string) => {
 .client-login__field :deep(.ant-input-affix-wrapper-focused),
 .client-login__field :deep(.ant-input-affix-wrapper:focus-within) {
   border-color: #b8550a;
-  box-shadow: 0 0 0 2px rgb(184 85 10 / 16%);
+  box-shadow: 0 0 0 3px rgb(184 85 10 / 14%);
 }
 
 .client-login__field :deep(.ant-input::placeholder) {
-  color: rgb(0 0 0 / 65%);
+  color: #8c8c8c;
 }
 
 .client-login__field :deep(.ant-input-prefix) {
   margin-right: 10px;
-  color: rgb(0 0 0 / 38%);
+  color: #8c8c8c;
+}
+
+.client-login__hint,
+.client-login__note {
+  margin: -6px 0 14px;
+  color: #595959;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.client-login__note {
+  margin-top: -4px;
+  color: #737373;
 }
 
 .client-login__error {
-  margin-bottom: 20px;
-  border-radius: 8px;
-}
-
-.client-login__notice {
-  margin-bottom: 20px;
-}
-.client-login__mode-switch {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 20px;
-}
-.client-login__mode-switch button {
-  flex: 1;
-  padding: 8px;
-  border: 0;
-  border-radius: 6px;
-  background: #f5f5f5;
-  color: #595959;
-  cursor: pointer;
-}
-.client-login__mode-switch button.active {
-  background: #fff1e6;
-  color: #b8550a;
-  font-weight: 600;
-}
-.client-login__hint,
-.client-login__note {
-  margin: -10px 0 16px;
-  color: #8c8c8c;
-  font-size: 12px;
-  line-height: 1.5;
-}
-.client-login__note {
-  margin-top: -4px;
+  margin-bottom: 18px;
+  border-radius: 10px;
 }
 
 .client-login__submit {
   width: 100%;
-  height: 44px;
+  height: 46px;
   margin-top: 4px;
   border-color: #b8550a;
-  border-radius: 8px;
+  border-radius: 10px;
   background: #b8550a;
   color: #ffffff;
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .client-login__submit:hover,
 .client-login__submit:focus {
-  border-color: #a84b06;
-  background: #a84b06;
+  border-color: #9a4406;
+  background: #9a4406;
   color: #ffffff;
 }
 
 .client-login__submit:active {
-  border-color: #923b00;
-  background: #923b00;
+  border-color: #7d3604;
+  background: #7d3604;
   color: #ffffff;
 }
 
 .client-login__submit[disabled],
 .client-login__submit[disabled]:hover {
-  border-color: #d9d9d9;
-  background: #f5f5f5;
-  color: rgb(0 0 0 / 45%);
+  border-color: #e5e7eb;
+  background: #f3f4f6;
+  color: #8c8c8c;
 }
 
 .client-login__submit:focus-visible,
 .client-login__mode-switch button:focus-visible,
 .client-login__field :deep(.ant-input-affix-wrapper:focus-visible),
-.client-login__language :deep(.ant-dropdown-trigger:focus-visible) {
+.client-login__language--desktop :deep(.ant-dropdown-trigger:focus-visible) {
   outline: 2px solid #b8550a;
   outline-offset: 2px;
 }
 
 .client-login__footer {
-  margin-top: 20px;
+  padding-top: 12px;
   text-align: center;
 }
 
 .client-login__footer p {
   margin: 0;
-  color: #8c8c8c;
-  font-size: 12px;
+  color: #737373;
+  font-size: 13px;
   line-height: 1.5;
 }
 
-@media (max-width: 480px) {
-  .client-login__topbar {
-    padding: 8px 16px 0;
+@keyframes client-form-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 959px) {
+  .client-login {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
   }
 
-  .client-login__card {
-    padding: 28px 20px 24px;
-    border-radius: 12px;
+  .client-login__showcase {
+    min-height: 168px;
+  }
+
+  .client-login__showcase-overlay {
+    padding: 20px 24px 24px;
+    gap: 20px;
+  }
+
+  .client-login__language--mobile {
+    display: inline-flex;
+  }
+
+  .client-login__language--mobile :deep(.ant-dropdown-trigger) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    min-height: 36px;
+    border-radius: 8px;
+    color: #ffffff;
+    transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .client-login__language--mobile :deep(.ant-dropdown-trigger:hover) {
+    background-color: rgb(255 255 255 / 14%);
+  }
+
+  .client-login__language--mobile :deep(.ant-dropdown-trigger:focus-visible) {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+
+  .client-login__showcase-headline {
+    margin-bottom: 4px;
+    font-size: 20px;
+  }
+
+  .client-login__showcase-subline {
+    font-size: 13px;
+  }
+
+  .client-login__topbar {
+    display: none;
+  }
+
+  .client-login__panel {
+    min-height: auto;
+    padding: 28px 24px 24px;
+    border-left: 0;
+  }
+
+  .client-login__stage {
+    padding: 8px 0 24px;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .client-login__content {
+    animation: none;
+  }
+
+  .client-login__mode-switch button,
+  .client-login__field :deep(.ant-input-affix-wrapper),
+  .client-login__submit,
+  .client-login__language--desktop :deep(.ant-dropdown-trigger),
+  .client-login__language--mobile :deep(.ant-dropdown-trigger) {
+    transition: none;
   }
 }
 </style>

@@ -1,6 +1,6 @@
 <template>
   <pro-layout
-    :title="projectTitle"
+    :title="brandName"
     style="min-height: 100vh"
     v-bind="settingStore.setting"
     :collapsed="collapsed"
@@ -15,37 +15,15 @@
     @menu-header-click="toHome"
   >
     <template #logo>
-      <img src="@/assets/logo.png" alt="logo" />
+      <img
+        src="@/assets/breadj-logo.svg"
+        alt="面包集"
+        style="width: 28px; height: 28px; object-fit: contain"
+      />
     </template>
 
     <template #rightContentRender>
       <right-content />
-    </template>
-
-    <template #menuFooterRender="props">
-      <a
-        :style="{
-          display: 'flex',
-          height: '16px',
-          color: 'rgba(255, 255, 255, 0.65)',
-          alignItems: 'center'
-        }"
-        href="https://preview.pro.ant.design/dashboard/analysis"
-        target="_blank"
-        rel="noreferrer"
-      >
-        <img
-          alt="pro-logo"
-          src="https://procomponents.ant.design/favicon.ico"
-          :style="{
-            width: '16px',
-            height: '16px',
-            margin: '0 16px',
-            marginRight: 10
-          }"
-        />
-        <template v-if="!props?.collapsed"> Preview Pro</template>
-      </a>
     </template>
 
     <!--    <template #headerContentRender>-->
@@ -85,7 +63,7 @@ import MultiTab from '@/layouts/components/MultiTab'
 import { useSettingStore } from '@/stores/setting-store'
 import type { Key } from 'ant-design-vue/es/_util/type'
 import RouterLayout from '@/layouts/RouterLayout.vue'
-import { projectTitle, enableLayoutSetting, enableWebsocket } from '@/config'
+import { brandName, enableLayoutSetting, enableWebsocket } from '@/config'
 import RightContent from '@/layouts/components/RightContent/index.vue'
 import AnnouncementRibbon from '@/components/Notify/AnnouncementRibbon.vue'
 import useAdminWebSocket from '@/hooks/websocket'
