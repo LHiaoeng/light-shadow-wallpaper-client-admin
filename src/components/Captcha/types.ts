@@ -23,5 +23,6 @@ export interface Track {
 }
 
 export interface CaptchaProps {
+  anonymous?: boolean
   onSuccess?: (id: string) => void
 }

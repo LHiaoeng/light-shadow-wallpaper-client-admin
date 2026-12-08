@@ -1,5 +1,11 @@
 import type { CaptchaConfig } from '@/components/Captcha/types'
 import httpClient from '@/utils/axios'
+import axios from 'axios'
+
+const anonymousCaptchaClient = axios.create({
+  baseURL: import.meta.env.VITE_API_URL,
+  withCredentials: true
+})
 
 export interface CaptchaData {
   id: string
@@ -21,7 +27,12 @@ export interface CaptchaData {
  * @param type 图像验证码类型
  * @returns
  */
-export function captchaGen(type?: string) {
+export function captchaGen(type?: string, anonymous = false) {
+  if (anonymous) {
+    return anonymousCaptchaClient
+      .get<CaptchaData>('/captcha/tianai/gen', { params: { type } })
+      .then(response => response.data)
+  }
   return httpClient.get<CaptchaData>('/captcha/tianai/gen', { params: { type: type } })
 }
 
@@ -31,6 +42,11 @@ export function captchaGen(type?: string) {
  * @param data true:校验通过/false:校验失败
  * @returns
  */
-export function captchaCheck(id: string, data: CaptchaConfig) {
+export function captchaCheck(id: string, data: CaptchaConfig, anonymous = false) {
+  if (anonymous) {
+    return anonymousCaptchaClient
+      .post<boolean>('/captcha/tianai/check', data, { params: { id } })
+      .then(response => response.data)
+  }
   return httpClient.post<boolean>('/captcha/tianai/check', data, { params: { id } })
 }

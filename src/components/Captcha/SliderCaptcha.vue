@@ -74,7 +74,7 @@ function reset() {
 /* 刷新验证码 */
 function refreshCaptcha() {
   reset()
-  captchaGen().then(res => {
+  captchaGen(undefined, props.anonymous).then(res => {
     captchaData.value = res
     nextTick(() => {
       initConfig(
@@ -116,7 +116,7 @@ function valid(config: CaptchaConfig) {
     trackList
   }
   const { id } = captchaData.value!
-  captchaCheck(id, captchaCheckConfig).then(res => {
+  captchaCheck(id, captchaCheckConfig, props.anonymous).then(res => {
     if (res) {
       props.onSuccess?.(id)
       closeCaptcha()
