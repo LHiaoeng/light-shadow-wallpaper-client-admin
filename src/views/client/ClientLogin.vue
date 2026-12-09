@@ -5,8 +5,11 @@
       <div class="client-login__showcase-overlay">
         <div class="client-login__brand-bar">
           <div class="client-login__brand-row">
-            <img class="client-login__logo" src="@/assets/breadj-logo.svg" alt="" />
-            <span class="client-login__brand-name">{{ rawI18nText('clientLogin.brand') }}</span>
+            <img
+              class="client-login__lockup"
+              src="@/assets/breadj-lockup-horizontal-color.svg"
+              :alt="rawI18nText('clientLogin.brand')"
+            />
           </div>
           <div class="client-login__language client-login__language--mobile">
             <SelectLanguage />
@@ -14,6 +17,9 @@
         </div>
 
         <div class="client-login__statement">
+          <p class="client-login__showcase-eyebrow">
+            {{ rawI18nText('clientLogin.brand') }}
+          </p>
           <p class="client-login__showcase-headline">
             {{ rawI18nText('clientLogin.showcaseHeadline') }}
           </p>
@@ -421,7 +427,7 @@ const register = async (captchaId: string) => {
 .client-login__showcase {
   position: relative;
   min-height: 100dvh;
-  background: #141920;
+  background: #fff3e6;
   overflow: hidden;
 }
 
@@ -431,7 +437,8 @@ const register = async (captchaId: string) => {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: 54% 48%;
+  transform: scale(1.04);
 }
 
 .client-login__showcase-overlay {
@@ -444,10 +451,11 @@ const register = async (captchaId: string) => {
   justify-content: space-between;
   background: linear-gradient(
     180deg,
-    rgb(15 23 32 / 54%) 0%,
-    rgb(15 23 32 / 4%) 32%,
-    rgb(15 23 32 / 4%) 62%,
-    rgb(15 23 32 / 74%) 100%
+    rgb(255 243 230 / 82%) 0%,
+    rgb(255 243 230 / 16%) 26%,
+    rgb(255 243 230 / 0%) 50%,
+    rgb(255 243 230 / 24%) 72%,
+    rgb(255 243 230 / 88%) 100%
   );
 }
 
@@ -464,19 +472,11 @@ const register = async (captchaId: string) => {
   gap: 12px;
 }
 
-.client-login__logo {
-  width: 36px;
-  height: 36px;
+.client-login__lockup {
+  display: block;
+  width: auto;
+  height: 58px;
   object-fit: contain;
-  flex-shrink: 0;
-}
-
-.client-login__brand-name {
-  color: #ffffff;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
 }
 
 .client-login__language--mobile {
@@ -487,9 +487,18 @@ const register = async (captchaId: string) => {
   max-width: 440px;
 }
 
+.client-login__showcase-eyebrow {
+  margin: 0 0 8px;
+  color: #D66912;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+}
+
 .client-login__showcase-headline {
   margin: 0 0 8px;
-  color: #ffffff;
+  color: #1f1a17;
   font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.025em;
@@ -498,7 +507,7 @@ const register = async (captchaId: string) => {
 
 .client-login__showcase-subline {
   margin: 0;
-  color: rgb(255 255 255 / 82%);
+  color: #5c493a;
   font-size: 14px;
   line-height: 1.6;
 }
@@ -509,7 +518,7 @@ const register = async (captchaId: string) => {
   padding: 24px 52px 28px;
   flex-direction: column;
   justify-content: space-between;
-  border-left: 1px solid rgb(15 23 42 / 8%);
+  border-left: 1px solid rgb(138 59 11 / 10%);
   background: #ffffff;
 }
 
@@ -630,17 +639,17 @@ const register = async (captchaId: string) => {
 }
 
 .client-login__field :deep(.ant-input-affix-wrapper:hover) {
-  border-color: #b8550a;
+  border-color: #D66912;
 }
 
 .client-login__field :deep(.ant-input-affix-wrapper-focused),
 .client-login__field :deep(.ant-input-affix-wrapper:focus-within) {
-  border-color: #b8550a;
+  border-color: #D66912;
   box-shadow: 0 0 0 3px rgb(184 85 10 / 14%);
 }
 
 .client-login__field :deep(.ant-input::placeholder) {
-  color: #8c8c8c;
+  color: rgb(0 0 0 / 65%);
 }
 
 .client-login__field :deep(.ant-input-prefix) {
@@ -670,9 +679,9 @@ const register = async (captchaId: string) => {
   width: 100%;
   height: 46px;
   margin-top: 4px;
-  border-color: #b8550a;
+  border-color: #D66912;
   border-radius: 10px;
-  background: #b8550a;
+  background: #D66912;
   color: #ffffff;
   font-size: 14px;
   font-weight: 600;
@@ -682,14 +691,14 @@ const register = async (captchaId: string) => {
 
 .client-login__submit:hover,
 .client-login__submit:focus {
-  border-color: #9a4406;
-  background: #9a4406;
+  border-color: #a84b06;
+  background: #a84b06;
   color: #ffffff;
 }
 
 .client-login__submit:active {
-  border-color: #7d3604;
-  background: #7d3604;
+  border-color: #923b00;
+  background: #923b00;
   color: #ffffff;
 }
 
@@ -704,7 +713,7 @@ const register = async (captchaId: string) => {
 .client-login__mode-switch button:focus-visible,
 .client-login__field :deep(.ant-input-affix-wrapper:focus-visible),
 .client-login__language--desktop :deep(.ant-dropdown-trigger:focus-visible) {
-  outline: 2px solid #b8550a;
+  outline: 2px solid #D66912;
   outline-offset: 2px;
 }
 
@@ -738,12 +747,22 @@ const register = async (captchaId: string) => {
   }
 
   .client-login__showcase {
-    min-height: 168px;
+    min-height: 184px;
   }
 
   .client-login__showcase-overlay {
     padding: 20px 24px 24px;
     gap: 20px;
+    background: linear-gradient(
+      180deg,
+      rgb(255 243 230 / 86%) 0%,
+      rgb(255 243 230 / 68%) 48%,
+      rgb(255 243 230 / 92%) 100%
+    );
+  }
+
+  .client-login__lockup {
+    height: 44px;
   }
 
   .client-login__language--mobile {
@@ -757,17 +776,24 @@ const register = async (captchaId: string) => {
     min-width: 36px;
     min-height: 36px;
     border-radius: 8px;
-    color: #ffffff;
-    transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    color: #4a3a2e;
+    transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .client-login__language--mobile :deep(.ant-dropdown-trigger:hover) {
-    background-color: rgb(255 255 255 / 14%);
+    background-color: rgb(184 85 10 / 8%);
+    color: #1f1a17;
   }
 
   .client-login__language--mobile :deep(.ant-dropdown-trigger:focus-visible) {
-    outline: 2px solid #ffffff;
+    outline: 2px solid #D66912;
     outline-offset: 2px;
+  }
+
+  .client-login__showcase-eyebrow {
+    margin-bottom: 4px;
+    font-size: 12px;
   }
 
   .client-login__showcase-headline {

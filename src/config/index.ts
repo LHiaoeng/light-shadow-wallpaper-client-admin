@@ -65,7 +65,7 @@ export const appSettings: ProSettings = {
   fixSiderbar: true,
   headerHeight: 48,
   iconfontUrl: '',
-  primaryColor: '#b8550a',
+  primaryColor: '#D66912',
   splitMenus: false,
 
   // 布局内容默认都渲染

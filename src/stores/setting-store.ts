@@ -8,7 +8,7 @@ import { appSettings } from '@/config'
 // 项目的设置
 const projectSetting = Object.assign({}, defaultSettings, appSettings)
 const settingStorageKey = getStorageKey('setting')
-const themeMigrationKey = getStorageKey('breadj-theme-migrated')
+const themeMigrationKey = getStorageKey('breadj-theme-migrated-v14')
 
 function migrateDefaultThemeColor() {
   if (typeof window === 'undefined' || !window.localStorage) return
@@ -17,7 +17,8 @@ function migrateDefaultThemeColor() {
     const raw = window.localStorage.getItem(settingStorageKey)
     if (raw) {
       const parsed = JSON.parse(raw)
-      if (parsed && (parsed.primaryColor === '#1890ff' || parsed.primaryColor === 'daybreak')) {
+      const current = typeof parsed?.primaryColor === 'string' ? parsed.primaryColor.toLowerCase() : ''
+      if (parsed && (current === '#1890ff' || current === 'daybreak' || current === '#b8550a')) {
         parsed.primaryColor = projectSetting.primaryColor
         window.localStorage.setItem(settingStorageKey, JSON.stringify(parsed))
       }

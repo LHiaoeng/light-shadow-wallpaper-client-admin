@@ -96,7 +96,7 @@ const settingDrawerProps = {
   colorList: {
     type: [Boolean, Array] as PropType<SettingDrawerProps['colorList']>,
     default: () => [
-      { key: 'breadj', color: '#b8550a' },
+      { key: 'breadj', color: '#D66912' },
       { key: 'daybreak', color: '#1890ff' },
       { key: 'dust', color: '#F5222D' },
       { key: 'volcano', color: '#FA541C' },
@@ -128,7 +128,7 @@ const updateTheme = async (dark: boolean, color?: string) => {
   if (!ConfigProvider.config) return
   ConfigProvider.config({
     theme: {
-      primaryColor: genStringToTheme(color) || '#b8550a'
+      primaryColor: genStringToTheme(color) || '#D66912'
     }
   })
 

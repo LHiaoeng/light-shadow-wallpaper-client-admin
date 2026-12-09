@@ -41,12 +41,12 @@
   }
 
   .@{ant-prefix}-tabs-ink-bar {
-    background: #b8550a;
+    background: #D66912;
   }
 
   .@{ant-prefix}-tabs-tab.@{ant-prefix}-tabs-tab-active .@{ant-prefix}-tabs-tab-btn,
   .@{ant-prefix}-tabs-tab:hover {
-    color: #b8550a;
+    color: #D66912;
   }
 
   .@{ant-prefix}-input-affix-wrapper {
@@ -58,12 +58,16 @@
 
     &:hover,
     &:focus-within {
-      border-color: #b8550a;
+      border-color: #D66912;
     }
 
     &:focus-within {
       box-shadow: 0 0 0 3px rgb(184 85 10 / 14%);
     }
+  }
+
+  .@{ant-prefix}-input::placeholder {
+    color: rgb(0 0 0 / 65%);
   }
 }
 
@@ -71,9 +75,9 @@
   width: 100%;
   height: 46px;
   margin-top: 4px;
-  border-color: #b8550a;
+  border-color: #D66912;
   border-radius: 10px;
-  background: #b8550a;
+  background: #D66912;
   color: #ffffff;
   font-size: 14px;
   font-weight: 600;
@@ -82,19 +86,19 @@
 
   &:hover,
   &:focus {
-    border-color: #9a4406;
-    background: #9a4406;
+    border-color: #a84b06;
+    background: #a84b06;
     color: #ffffff;
   }
 
   &:active {
-    border-color: #7d3604;
-    background: #7d3604;
+    border-color: #923b00;
+    background: #923b00;
     color: #ffffff;
   }
 
   &:focus-visible {
-    outline: 2px solid #b8550a;
+    outline: 2px solid #D66912;
     outline-offset: 2px;
   }
 }
