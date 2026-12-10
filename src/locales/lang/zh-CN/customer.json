@@ -5,10 +5,27 @@
     "usernamePlaceholder": "请输入用户名",
     "nickname": "昵称",
     "nicknamePlaceholder": "请输入昵称",
+    "registerClient": "注册来源端",
+    "registerClientPlaceholder": "全部来源端",
+    "registerMethod": "创建方式",
+    "registerMethodPlaceholder": "全部创建方式",
+    "registerClientOptions": {
+      "admin_console": "管理后台",
+      "breadj_windows": "Windows 壁纸端",
+      "breadj_web": "Web 端",
+      "breadj_weapp": "微信小程序",
+      "unknown": "未知（历史账号）"
+    },
+    "registerMethodOptions": {
+      "admin_provisioned": "管理员开通",
+      "password": "账密自主注册",
+      "wechat_miniprogram": "微信小程序注册",
+      "unknown": "未知（历史账号）"
+    },
     "status": "状态",
     "statusNormal": "正常",
     "statusLocked": "已锁定",
-    "createTime": "开通时间",
+    "createTime": "创建时间",
     "createTitle": "开通普通用户",
     "create": "开通账号",
     "createNotice": "已自动生成独立强初始密码，可修改（8-64 位，至少包含字母和数字）。普通用户没有后台角色。",

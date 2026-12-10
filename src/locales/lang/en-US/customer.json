@@ -5,10 +5,27 @@
     "usernamePlaceholder": "Enter a username",
     "nickname": "Nickname",
     "nicknamePlaceholder": "Enter a nickname",
+    "registerClient": "Registration client",
+    "registerClientPlaceholder": "All clients",
+    "registerMethod": "Registration method",
+    "registerMethodPlaceholder": "All methods",
+    "registerClientOptions": {
+      "admin_console": "Admin Console",
+      "breadj_windows": "Windows Wallpaper",
+      "breadj_web": "Web Client",
+      "breadj_weapp": "WeChat Mini Program",
+      "unknown": "Unknown (Legacy)"
+    },
+    "registerMethodOptions": {
+      "admin_provisioned": "Admin Provisioned",
+      "password": "Password Self-Register",
+      "wechat_miniprogram": "WeChat Mini Program",
+      "unknown": "Unknown (Legacy)"
+    },
     "status": "Status",
     "statusNormal": "Active",
     "statusLocked": "Locked",
-    "createTime": "Provisioned at",
+    "createTime": "Created at",
     "createTitle": "Provision a customer",
     "create": "Create account",
     "createNotice": "A unique strong initial password is generated automatically and can be edited (8-64 characters with letters and numbers). Customers receive no admin roles.",

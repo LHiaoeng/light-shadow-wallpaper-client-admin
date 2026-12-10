@@ -15,6 +15,24 @@
           :placeholder="rawI18nText('customer.nicknamePlaceholder')"
         />
       </a-form-item>
+      <a-form-item :label="rawI18nText('customer.registerClient')">
+        <a-select
+          v-model:value="searchParams.registerClient"
+          allow-clear
+          style="width: 180px"
+          :placeholder="rawI18nText('customer.registerClientPlaceholder')"
+          :options="registerClientOptions"
+        />
+      </a-form-item>
+      <a-form-item :label="rawI18nText('customer.registerMethod')">
+        <a-select
+          v-model:value="searchParams.registerMethod"
+          allow-clear
+          style="width: 180px"
+          :placeholder="rawI18nText('customer.registerMethodPlaceholder')"
+          :options="registerMethodOptions"
+        />
+      </a-form-item>
       <a-form-item>
         <search-actions
           :loading="tableRef?.loading"
@@ -31,13 +49,19 @@
       row-key="userId"
       :columns="columns"
       :request="tableRequest"
-      :scroll="{ x: 700 }"
+      :scroll="{ x: 980 }"
     >
       <template #toolBarRender>
         <new-button v-if="hasPermission('system:customer:manage')" @click="openCreate" />
       </template>
       <template #bodyCell="{ column, record }">
-        <template v-if="column.key === 'status'">
+        <a-typography-text
+          v-if="column.key === 'registerClient' || column.key === 'registerMethod'"
+          :type="!record[column.key] || record[column.key] === 'unknown' ? 'secondary' : undefined"
+        >
+          {{ formatRegistrationOrigin(column.key, record[column.key]) }}
+        </a-typography-text>
+        <template v-else-if="column.key === 'status'">
           <a-tag :color="record.status === 1 ? 'green' : 'default'">
             {{
               record.status === 1
@@ -165,7 +189,12 @@ defineOptions({ name: 'CustomerUserPage' })
 const { hasPermission } = useAuthorize()
 const { rawI18nText } = useAdminI18n()
 const tableRef = ref<ProTableInstanceExpose>()
-const searchParams = reactive<CustomerPageQuery>({ username: '', nickname: '' })
+const searchParams = reactive<CustomerPageQuery>({
+  username: '',
+  nickname: '',
+  registerClient: undefined,
+  registerMethod: undefined
+})
 const createForm = reactive({ username: '', nickname: '', password: '' })
 const createVisible = ref(false)
 const createLoading = ref(false)
@@ -183,9 +212,48 @@ const credentialsToCopy = computed(
     `${rawI18nText('customer.password')}: ${resultPassword.value}`
 )
 
-const columns: ProColumns[] = [
+const PHASE1_REGISTER_CLIENTS = ['admin_console', 'breadj_windows', 'unknown'] as const
+const PHASE1_REGISTER_METHODS = ['admin_provisioned', 'password', 'unknown'] as const
+const KNOWN_REGISTER_CLIENTS = new Set([...PHASE1_REGISTER_CLIENTS, 'breadj_web', 'breadj_weapp'])
+const KNOWN_REGISTER_METHODS = new Set([...PHASE1_REGISTER_METHODS, 'wechat_miniprogram'])
+
+const buildOriginOptions = (values: readonly string[], prefix: string) =>
+  values.map(value => ({
+    value,
+    label: rawI18nText(`${prefix}.${value}`)
+  }))
+
+const registerClientOptions = computed(() =>
+  buildOriginOptions(PHASE1_REGISTER_CLIENTS, 'customer.registerClientOptions')
+)
+const registerMethodOptions = computed(() =>
+  buildOriginOptions(PHASE1_REGISTER_METHODS, 'customer.registerMethodOptions')
+)
+
+const formatRegistrationOrigin = (
+  field: 'registerClient' | 'registerMethod',
+  value: string | null | undefined
+) => {
+  const code = value || 'unknown'
+  const knownCodes = field === 'registerClient' ? KNOWN_REGISTER_CLIENTS : KNOWN_REGISTER_METHODS
+  const prefix =
+    field === 'registerClient' ? 'customer.registerClientOptions' : 'customer.registerMethodOptions'
+  return knownCodes.has(code) ? rawI18nText(`${prefix}.${code}`) : code
+}
+
+const columns = computed<ProColumns[]>(() => [
   { title: rawI18nText('customer.username'), dataIndex: 'username' },
   { title: rawI18nText('customer.nickname'), dataIndex: 'nickname' },
+  {
+    title: rawI18nText('customer.registerClient'),
+    dataIndex: 'registerClient',
+    key: 'registerClient'
+  },
+  {
+    title: rawI18nText('customer.registerMethod'),
+    dataIndex: 'registerMethod',
+    key: 'registerMethod'
+  },
   { title: rawI18nText('customer.status'), dataIndex: 'status', key: 'status', width: 100 },
   {
     title: rawI18nText('customer.createTime'),
@@ -194,10 +262,16 @@ const columns: ProColumns[] = [
     customRender: ({ value }) => (value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '')
   },
   { title: rawI18nText('customer.actions'), key: 'actions', width: 200 }
-]
+])
 
 const tableRequest: TableRequest = (params, sorter, filter) => {
-  return pageCustomers({ ...mergePageParam(params, sorter, filter), ...searchParams })
+  const { registerClient, registerMethod, ...textFilters } = searchParams
+  return pageCustomers({
+    ...mergePageParam(params, sorter, filter),
+    ...textFilters,
+    ...(registerClient && { registerClient }),
+    ...(registerMethod && { registerMethod })
+  })
 }
 
 const reloadTable = (resetPageIndex = false) => tableRef.value?.actionRef?.reload(resetPageIndex)
@@ -207,6 +281,8 @@ const searchTable = () => reloadTable(true)
 const resetSearch = () => {
   searchParams.username = ''
   searchParams.nickname = ''
+  searchParams.registerClient = undefined
+  searchParams.registerMethod = undefined
   searchTable()
 }
 
