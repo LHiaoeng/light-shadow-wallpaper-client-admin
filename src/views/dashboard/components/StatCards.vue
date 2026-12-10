@@ -6,6 +6,7 @@
       </a-card>
     </a-col>
   </a-row>
+  <registration-trend :days="statistics.registrationTrend" :loading="loading" />
 </template>
 
 <script setup lang="ts">
@@ -13,6 +14,7 @@ import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { getDashboardStatistics } from '@/api/dashboard'
 import type { DashboardStatisticsVO } from '@/api/dashboard/types'
+import RegistrationTrend from './RegistrationTrend.vue'
 
 const { t } = useI18n()
 const loading = ref(true)
@@ -21,14 +23,16 @@ const statistics = ref<DashboardStatisticsVO>({
   videoWallpaperTotal: 0,
   wallpaperToday: 0,
   userTotal: 0,
+  userToday: 0,
   visitToday: 0
 })
 
 const cards = [
+  { key: 'userTotal', titleKey: 'dashboard.stat.userTotal' },
+  { key: 'userToday', titleKey: 'dashboard.stat.userToday' },
   { key: 'imageWallpaperTotal', titleKey: 'dashboard.stat.imageWallpaperTotal' },
   { key: 'videoWallpaperTotal', titleKey: 'dashboard.stat.videoWallpaperTotal' },
   { key: 'wallpaperToday', titleKey: 'dashboard.stat.wallpaperToday' },
-  { key: 'userTotal', titleKey: 'dashboard.stat.userTotal' },
   { key: 'visitToday', titleKey: 'dashboard.stat.visitToday' }
 ] as const
 

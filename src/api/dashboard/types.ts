@@ -8,8 +8,16 @@ export interface DashboardStatisticsVO {
   videoWallpaperTotal: number
   // 今日新增壁纸
   wallpaperToday: number
-  // 注册用户数
+  // 普通用户总数
   userTotal: number
+  // 今日注册用户
+  userToday: number
+  registrationTrend?: DailyRegistration[]
   // 今日访问量
   visitToday: number
+}
+
+export interface DailyRegistration {
+  registrationDate: string
+  userCount: number
 }
