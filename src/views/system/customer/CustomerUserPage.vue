@@ -154,7 +154,11 @@ import { mergePageParam } from '@/utils/page-utils'
 import { doRequest } from '@/utils/axios/request'
 import { useAdminI18n } from '@/hooks/i18n'
 import dayjs from 'dayjs'
-import { passEncrypt } from '@/utils/password-utils'
+import {
+  generateStrongPassword,
+  isStrongCustomerPassword,
+  passEncrypt
+} from '@/utils/password-utils'
 
 defineOptions({ name: 'CustomerUserPage' })
 
@@ -162,13 +166,13 @@ const { hasPermission } = useAuthorize()
 const { rawI18nText } = useAdminI18n()
 const tableRef = ref<ProTableInstanceExpose>()
 const searchParams = reactive<CustomerPageQuery>({ username: '', nickname: '' })
-const createForm = reactive({ username: '', nickname: '', password: '123456' })
+const createForm = reactive({ username: '', nickname: '', password: '' })
 const createVisible = ref(false)
 const createLoading = ref(false)
 const resetVisible = ref(false)
 const resetLoading = ref(false)
 const resetTarget = ref<CustomerPageVO>()
-const resetPassword = ref('123456')
+const resetPassword = ref('')
 const resultVisible = ref(false)
 const createdUsername = ref('')
 const resultPassword = ref('')
@@ -209,7 +213,7 @@ const resetSearch = () => {
 const openCreate = () => {
   createForm.username = ''
   createForm.nickname = ''
-  createForm.password = '123456'
+  createForm.password = generateStrongPassword()
   createVisible.value = true
 }
 
@@ -217,7 +221,7 @@ const closeCreate = () => {
   createVisible.value = false
   createForm.username = ''
   createForm.nickname = ''
-  createForm.password = '123456'
+  createForm.password = ''
 }
 
 const submitCreate = () => {
@@ -226,6 +230,10 @@ const submitCreate = () => {
   const password = createForm.password
   if (!username || !nickname || !password) {
     message.warning(rawI18nText('customer.createRequired'))
+    return
+  }
+  if (!isStrongCustomerPassword(password)) {
+    message.warning(rawI18nText('customer.passwordRule'))
     return
   }
   createLoading.value = true
@@ -245,7 +253,7 @@ const submitCreate = () => {
 
 const confirmResetPassword = (record: CustomerPageVO) => {
   resetTarget.value = record
-  resetPassword.value = '123456'
+  resetPassword.value = generateStrongPassword()
   resetVisible.value = true
 }
 
@@ -260,6 +268,10 @@ const submitResetPassword = () => {
   const password = resetPassword.value
   if (!target || !password) {
     message.warning(rawI18nText('customer.passwordRequired'))
+    return
+  }
+  if (!isStrongCustomerPassword(password)) {
+    message.warning(rawI18nText('customer.passwordRule'))
     return
   }
   resetLoading.value = true
