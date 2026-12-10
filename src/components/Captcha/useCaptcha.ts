@@ -92,12 +92,16 @@ export const useCaptcha = (
     options.doMove?.(currentCaptchaConfig)
   }
 
-  function up(event: MouseEvent | TouchEvent) {
-    let touchMouseEvent: MouseEvent | Touch = event as MouseEvent
+  function cleanup() {
     window.removeEventListener('mousemove', move)
     window.removeEventListener('mouseup', up)
     window.removeEventListener('touchmove', move)
     window.removeEventListener('touchend', up)
+  }
+
+  function up(event: MouseEvent | TouchEvent) {
+    let touchMouseEvent: MouseEvent | Touch = event as MouseEvent
+    cleanup()
     if (window.TouchEvent && event instanceof TouchEvent) {
       touchMouseEvent = event.changedTouches[0]
     }
@@ -120,8 +124,11 @@ export const useCaptcha = (
     options.valid?.(currentCaptchaConfig)
   }
 
+  onBeforeUnmount(cleanup)
+
   return {
     initConfig,
-    down
+    down,
+    cleanup
   }
 }

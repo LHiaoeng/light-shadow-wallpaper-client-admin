@@ -46,6 +46,10 @@ export async function loadLanguageAsync(lang: string): Promise<Locale> {
 
 export const install = (app: App<Element>) => {
   app.use(i18n)
-  useI18nStore().setLanguage(defaultLanguage)
-  return loadLanguageAsync(defaultLanguage)
+  const i18nStore = useI18nStore()
+  const initialLang = availableLocales.includes(i18nStore.language)
+    ? i18nStore.language
+    : defaultLanguage
+  i18nStore.setLanguage(initialLang)
+  return loadLanguageAsync(initialLang)
 }

@@ -1,37 +1,33 @@
 <template>
   <main class="admin-auth">
-    <aside class="admin-auth__showcase" aria-hidden="false">
-      <img class="admin-auth__backdrop" src="@/assets/admin-auth-backdrop.jpg" alt="" />
-      <div class="admin-auth__showcase-overlay">
-        <div class="admin-auth__brand-bar">
-          <div class="admin-auth__brand">
-            <img class="admin-auth__logo" src="@/assets/breadj-logo.svg" alt="面包集" />
-            <span class="admin-auth__brand-name">{{ brandName }}</span>
-          </div>
-          <div class="admin-auth__lang-mobile">
-            <SelectLanguage />
-          </div>
-        </div>
+    <div class="admin-auth__bg" aria-hidden="true">
+      <img
+        class="admin-auth__bg-img"
+        :src="keyArt1280"
+        :srcset="keyArtSrcSet"
+        sizes="100vw"
+        alt=""
+      />
+    </div>
 
-        <div class="admin-auth__statement">
-          <p class="admin-auth__headline">{{ projectDesc }}</p>
-          <p class="admin-auth__subline">集中管理壁纸、账号与开放服务</p>
-        </div>
+    <header class="admin-auth__header">
+      <img
+        class="admin-auth__lockup"
+        src="@/assets/breadj-lockup-navbar-light.svg"
+        :alt="brandName"
+      />
+      <div class="admin-auth__lang">
+        <SelectLanguage />
       </div>
-    </aside>
+    </header>
 
-    <section class="admin-auth__panel">
-      <header class="admin-auth__topbar">
-        <div class="admin-auth__lang-desktop">
-          <SelectLanguage />
+    <section class="admin-auth__stage">
+      <div class="admin-auth__slot">
+        <div class="admin-auth__card">
+          <login-content />
         </div>
-      </header>
-
-      <div class="admin-auth__stage">
-        <login-content />
+        <login-footer />
       </div>
-
-      <login-footer />
     </section>
   </main>
 </template>
@@ -40,10 +36,14 @@
 import LoginContent from './components/LoginContent.vue'
 import LoginFooter from './components/LoginFooter.vue'
 import SelectLanguage from '@/components/SelectLanguage/index.vue'
-import { brandName, projectDesc } from '@/config'
+import keyArt1280 from '@/assets/key-art/breadj-illust-toast-j-light-left-1280.webp'
+import keyArt1920 from '@/assets/key-art/breadj-illust-toast-j-light-left-1920.webp'
+import { brandName } from '@/config'
 import { defineOptions } from 'vue'
 
 defineOptions({ name: 'LoginPage' })
+
+const keyArtSrcSet = `${keyArt1280} 1280w, ${keyArt1920} 1920w`
 </script>
 
 <style lang="less" scoped>

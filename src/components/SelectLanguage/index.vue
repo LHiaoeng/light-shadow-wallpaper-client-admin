@@ -1,6 +1,13 @@
 <template>
-  <a-dropdown>
-    <TranslationOutlined style="font-size: 18px" />
+  <a-dropdown placement="bottomRight">
+    <span
+      class="select-language-trigger"
+      role="button"
+      tabindex="0"
+      :aria-label="rawI18nText('adminLogin.switchLanguage', '切换语言')"
+    >
+      <TranslationOutlined style="font-size: 18px" />
+    </span>
 
     <template #overlay>
       <a-menu :selected-keys="[i18nStore.language]">
@@ -9,7 +16,9 @@
           :key="language.lang"
           @click="switchLanguage(language.lang)"
         >
-          <span role="img" :aria-label="language.title">{{ language.symbol }}</span>
+          <span role="img" :aria-label="language.title" style="margin-right: 8px">
+            {{ language.symbol }}
+          </span>
           {{ language.title }}
         </a-menu-item>
       </a-menu>
@@ -24,24 +33,31 @@ import { useUserStore } from '@/stores/user-store'
 import { generatorDynamicRouter } from '@/router/dynamic-routes'
 import router, { resetRouter } from '@/router'
 import { emitter } from '@/hooks/mitt'
+import { useAdminI18n } from '@/hooks/i18n'
 import { supportLanguage } from '@/config'
 
 const i18nStore = useI18nStore()
 const userStore = useUserStore()
+const { rawI18nText } = useAdminI18n()
 
-const switchLanguage = (local: string) => {
+const switchLanguage = async (local: string) => {
   // 切换语言
   i18nStore.setLanguage(local)
   // 加载语言文件
-  loadLanguageAsync(local)
-  // 刷新用户菜单
-  userStore.fetchUserMenus().then(userMenus => {
+  await loadLanguageAsync(local)
+  // 发送切换语言事件，多页签会接收此事件，进行多语言切换
+  emitter.emit('switch-language', local)
+  // 仅在已登录状态下刷新动态菜单，避免登录页触发 401
+  if (!userStore.accessToken) return
+  try {
+    const userMenus = await userStore.fetchUserMenus()
     const dynamicRouter = generatorDynamicRouter(userMenus)
     resetRouter()
     router.addRoute(dynamicRouter)
-    // 发送切换语言事件，多页签会接收此事件，进行多语言切换
     emitter.emit('switch-language', local)
-  })
+  } catch {
+    // 忽略未授权或菜单刷新失败
+  }
 }
 </script>
 

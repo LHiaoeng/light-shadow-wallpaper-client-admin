@@ -1,14 +1,22 @@
 <template>
   <div :class="getCls('container')">
     <header :class="getCls('top')">
-      <h1 :class="getCls('title')">管理员登录</h1>
-      <p :class="getCls('desc')">使用管理员账号进入面包集控制台。</p>
+      <h1 :class="getCls('title')">{{ rawI18nText('adminLogin.title', '管理员登录') }}</h1>
+      <p :class="getCls('desc')">
+        {{ rawI18nText('adminLogin.description', '使用管理员账号进入面包集控制台。') }}
+      </p>
     </header>
 
     <div :class="getCls('main')">
-      <a-tabs v-model:active-key="currentLoginType" class="login-tabs">
-        <a-tab-pane key="account" tab="账号密码登录"></a-tab-pane>
-        <a-tab-pane key="mobile" tab="手机号登录"></a-tab-pane>
+      <a-tabs v-if="enableMobileLogin" v-model:active-key="currentLoginType" class="login-tabs">
+        <a-tab-pane
+          key="account"
+          :tab="rawI18nText('adminLogin.accountTab', '账号密码登录')"
+        ></a-tab-pane>
+        <a-tab-pane
+          key="mobile"
+          :tab="rawI18nText('adminLogin.mobileTab', '手机号登录')"
+        ></a-tab-pane>
       </a-tabs>
 
       <!-- 错误提示信息 -->
@@ -22,13 +30,17 @@
 
       <!-- 账户密码登录 -->
       <account-login-form
-        v-show="currentLoginType === 'account'"
+        v-show="!enableMobileLogin || currentLoginType === 'account'"
         ref="accountLoginFormRef"
         @try-submit="handleLogin"
       />
 
       <!-- 手机号登录 -->
-      <mobile-login-form v-show="currentLoginType === 'mobile'" ref="mobileLoginFormRef" />
+      <mobile-login-form
+        v-if="enableMobileLogin"
+        v-show="currentLoginType === 'mobile'"
+        ref="mobileLoginFormRef"
+      />
 
       <a-button
         class="admin-login-submit"
@@ -74,6 +86,9 @@ const loginErrorMessage = ref('')
 
 // 登陆验证码组件
 const loginCaptchaRef = ref()
+
+// 暂未支持手机号登录，先隐藏入口（后续支持时改为 true 即可恢复）
+const enableMobileLogin = false
 
 // 当前登录类型，以及对应的登录组件
 const currentLoginType = ref<LoginType>('account')
@@ -136,7 +151,8 @@ function handleSubmit(captchaId?: string) {
     .catch(err => {
       isLoginError.value = true
       loginErrorMessage.value =
-        ((err.response || {}).data || {}).message || '请求出现错误，请稍后再试'
+        ((err.response || {}).data || {}).message ||
+        rawI18nText('adminLogin.requestError', '请求出现错误，请稍后再试')
     })
     .finally(() => {
       loginLoading.value = false

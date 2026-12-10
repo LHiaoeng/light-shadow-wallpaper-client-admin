@@ -5,12 +5,29 @@
 </template>
 
 <script setup lang="ts">
+import { ConfigProvider } from 'ant-design-vue'
 import { useI18nStore } from '@/stores/i18n-store'
+import { useSettingStore } from '@/stores/setting-store'
+import { genStringToTheme } from '#/layout/utils/utils'
 import { useI18n } from 'vue-i18n'
 import { enableI18n } from '@/config'
 import type { Locale } from 'ant-design-vue/es/locale-provider'
 import type { Ref } from 'vue'
 import dayjs from 'dayjs'
+
+const settingStore = useSettingStore()
+watch(
+  () => settingStore.setting.primaryColor,
+  color => {
+    if (typeof window === 'undefined' || !ConfigProvider.config) return
+    ConfigProvider.config({
+      theme: {
+        primaryColor: genStringToTheme(color) || '#D66912'
+      }
+    })
+  },
+  { immediate: true }
+)
 
 let antdLocal: Ref<Locale>
 

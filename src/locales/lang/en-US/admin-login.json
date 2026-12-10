@@ -1,0 +1,27 @@
+{
+  "adminLogin": {
+    "eyebrow": "Multi-App Unified Console",
+    "headline": "Collect what you love",
+    "subline": "Manage wallpapers, accounts, and open services in one place.",
+    "title": "Admin Sign In",
+    "description": "Sign in with an administrator account to open BreadJ Console.",
+    "accountTab": "Account",
+    "mobileTab": "Phone",
+    "usernamePlaceholder": "Enter username",
+    "passwordPlaceholder": "Enter password",
+    "usernameRequired": "Please enter your username",
+    "passwordRequired": "Please enter your password",
+    "requestError": "Request failed. Please try again later.",
+    "switchLanguage": "Switch language"
+  },
+  "captcha": {
+    "title": "Security Verification",
+    "hint": "Slide right to complete the puzzle",
+    "loading": "Loading verification...",
+    "verifying": "Verifying...",
+    "success": "Verified",
+    "failed": "Verification failed, please try again",
+    "loadFailed": "Failed to load verification. Please refresh.",
+    "refresh": "Refresh"
+  }
+}
