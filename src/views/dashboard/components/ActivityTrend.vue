@@ -48,39 +48,43 @@ import type { DailyActivity } from '@/api/dashboard/types'
 const props = defineProps<{ days?: DailyActivity[]; loading: boolean }>()
 const { t } = useI18n()
 const gridLines = [0, 25, 50, 75, 100]
+const clientIds = ['breadj_web', 'breadj_windows'] as const
 
-const dates = computed(() => [...new Set((props.days ?? []).map(day => day.statDate))].sort())
+const dailyActivity = computed(() => {
+  const byDate = new Map<string, Partial<Record<DailyActivity['clientId'], DailyActivity>>>()
+  for (const day of props.days ?? []) {
+    const clients = byDate.get(day.statDate) ?? {}
+    clients[day.clientId] = day
+    byDate.set(day.statDate, clients)
+  }
+  return [...byDate]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([statDate, clients]) => {
+      const web = clients.breadj_web
+      const windows = clients.breadj_windows
+      const tooltip = t('dashboard.activityTrend.point', {
+        date: statDate,
+        webActive: web?.activeInstances ?? 0,
+        webViews: web?.pageViews ?? 0,
+        windowsActive: windows?.activeInstances ?? 0,
+        windowsViews: windows?.pageViews ?? 0
+      })
+      return { statDate, clients, tooltip }
+    })
+})
+const dates = computed(() => dailyActivity.value.map(day => day.statDate))
 const maximum = computed(() => Math.max(0, ...(props.days ?? []).map(day => day.activeInstances)))
 const step = computed(() => Math.max(1, Math.ceil(maximum.value / 4)))
 const ticks = computed(() => [4, 3, 2, 1, 0].map(level => level * step.value))
 
 const chartSeries = computed(() =>
-  (['breadj_web', 'breadj_windows'] as const).map(clientId => {
-    const points = dates.value.map((statDate, index) => {
-      const activity = (props.days ?? []).find(
-        day => day.statDate === statDate && day.clientId === clientId
-      )
-      const activeInstances = activity?.activeInstances ?? 0
-      const webActivity = (props.days ?? []).find(
-        day => day.statDate === statDate && day.clientId === 'breadj_web'
-      )
-      const windowsActivity = (props.days ?? []).find(
-        day => day.statDate === statDate && day.clientId === 'breadj_windows'
-      )
-
-      return {
-        statDate,
-        x: ((index + 0.5) / dates.value.length) * 100,
-        y: (1 - activeInstances / ticks.value[0]) * 100,
-        tooltip: t('dashboard.activityTrend.point', {
-          date: statDate,
-          webActive: webActivity?.activeInstances ?? 0,
-          webViews: webActivity?.pageViews ?? 0,
-          windowsActive: windowsActivity?.activeInstances ?? 0,
-          windowsViews: windowsActivity?.pageViews ?? 0
-        })
-      }
-    })
+  clientIds.map(clientId => {
+    const points = dailyActivity.value.map(({ statDate, clients, tooltip }, index, days) => ({
+      statDate,
+      x: ((index + 0.5) / days.length) * 100,
+      y: (1 - (clients[clientId]?.activeInstances ?? 0) / ticks.value[0]) * 100,
+      tooltip
+    }))
 
     return {
       clientId,
@@ -90,25 +94,7 @@ const chartSeries = computed(() =>
   })
 )
 
-const description = computed(() =>
-  dates.value
-    .map(statDate => {
-      const web = (props.days ?? []).find(
-        day => day.statDate === statDate && day.clientId === 'breadj_web'
-      )
-      const windows = (props.days ?? []).find(
-        day => day.statDate === statDate && day.clientId === 'breadj_windows'
-      )
-      return t('dashboard.activityTrend.point', {
-        date: statDate,
-        webActive: web?.activeInstances ?? 0,
-        webViews: web?.pageViews ?? 0,
-        windowsActive: windows?.activeInstances ?? 0,
-        windowsViews: windows?.pageViews ?? 0
-      })
-    })
-    .join(' · ')
-)
+const description = computed(() => dailyActivity.value.map(day => day.tooltip).join(' · '))
 </script>
 
 <style scoped lang="less">
