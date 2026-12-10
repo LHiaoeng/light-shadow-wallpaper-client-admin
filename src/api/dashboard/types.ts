@@ -13,11 +13,17 @@ export interface DashboardStatisticsVO {
   // 今日注册用户
   userToday: number
   registrationTrend?: DailyRegistration[]
-  // 今日访问量
-  visitToday: number
+  activityTrend: DailyActivity[]
 }
 
 export interface DailyRegistration {
   registrationDate: string
   userCount: number
+}
+
+export interface DailyActivity {
+  statDate: string
+  clientId: 'breadj_web' | 'breadj_windows'
+  pageViews: number
+  activeInstances: number
 }
