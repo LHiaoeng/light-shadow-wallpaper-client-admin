@@ -105,14 +105,28 @@
           <a-image v-if="model.coverUrl" :src="model.coverUrl" :width="320" />
         </template>
       </a-form-item>
-      <a-form-item label="活动链接">
-        <a-input
-          v-model:value="model.externalUrl"
-          :maxlength="512"
-          allow-clear
-          placeholder="https://"
-        />
-      </a-form-item>
+      <a-row :gutter="16">
+        <a-col :span="14">
+          <a-form-item label="活动链接">
+            <a-input
+              v-model:value="model.externalUrl"
+              :maxlength="512"
+              allow-clear
+              placeholder="https://"
+            />
+          </a-form-item>
+        </a-col>
+        <a-col :span="10">
+          <a-form-item label="小程序站内跳转">
+            <a-select
+              v-model:value="model.internalRoute"
+              allow-clear
+              placeholder="留空表示不跳转站内页"
+              :options="internalRoutes"
+            />
+          </a-form-item>
+        </a-col>
+      </a-row>
       <a-form-item label="摘要">
         <a-textarea v-model:value="model.summary" :maxlength="255" show-count />
       </a-form-item>
@@ -156,7 +170,7 @@ import { message } from 'ant-design-vue'
 import { DictSelect } from '@/components/Dict'
 import WallpaperResourceUpload from '@/views/wallpaper/wallpaper/WallpaperResourceUpload.vue'
 import { createActivity, editActivity } from '@/api/lol/calendar'
-import type { Activity } from '@/api/lol/calendar/types'
+import { internalRoutes, type Activity } from '@/api/lol/calendar/types'
 import { FormAction, useAdminForm, useFormAction } from '@/hooks/form'
 import { useAuthorize } from '@/hooks/permission'
 import { useModal } from '@/hooks/modal'
