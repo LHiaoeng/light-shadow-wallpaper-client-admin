@@ -1,0 +1,27 @@
+{
+  "adminLogin": {
+    "eyebrow": "多应用统一控制台",
+    "headline": "把喜欢，收进日常",
+    "subline": "集中管理壁纸、账号与开放服务",
+    "title": "管理员登录",
+    "description": "使用管理员账号进入面包集控制台。",
+    "accountTab": "账号密码登录",
+    "mobileTab": "手机号登录",
+    "usernamePlaceholder": "请输入用户名",
+    "passwordPlaceholder": "请输入密码",
+    "usernameRequired": "请输入账号",
+    "passwordRequired": "请输入密码",
+    "requestError": "请求出现错误，请稍后再试",
+    "switchLanguage": "切换语言"
+  },
+  "captcha": {
+    "title": "安全验证",
+    "hint": "向右拖动滑块完成拼图",
+    "loading": "加载验证码中...",
+    "verifying": "验证中...",
+    "success": "验证通过",
+    "failed": "验证未通过，请重试",
+    "loadFailed": "验证码加载失败，请刷新重试",
+    "refresh": "刷新"
+  }
+}

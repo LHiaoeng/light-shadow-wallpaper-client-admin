@@ -1,7 +1,12 @@
 <template>
   <a-form :model="modelRef">
     <a-form-item v-bind="validateInfos.username">
-      <a-input v-model:value="modelRef.username" size="large" @press-enter="trySubmit">
+      <a-input
+        v-model:value="modelRef.username"
+        size="large"
+        :placeholder="rawI18nText('adminLogin.usernamePlaceholder', '请输入用户名')"
+        @press-enter="trySubmit"
+      >
         <template #prefix>
           <user-outlined :style="{ color: 'rgba(0,0,0,.25)' }" />
         </template>
@@ -13,6 +18,7 @@
         v-model:value="modelRef.password"
         size="large"
         autocomplete="on"
+        :placeholder="rawI18nText('adminLogin.passwordPlaceholder', '请输入密码')"
         @press-enter="trySubmit"
       >
         <template #prefix>
@@ -30,6 +36,9 @@ import { Form } from 'ant-design-vue'
 import type { AccountLoginParam } from '@/api/auth/types'
 import type { LoginFormInstance } from './types'
 import { passEncrypt } from '@/utils/password-utils'
+import { useAdminI18n } from '@/hooks/i18n'
+
+const { rawI18nText } = useAdminI18n()
 
 // 登录表单参数
 const useForm = Form.useForm
@@ -38,10 +47,10 @@ const modelRef = reactive<AccountLoginParam>({
   username: '',
   password: ''
 })
-const rulesRef = reactive({
-  username: [{ required: true, message: '请输入账号!' }],
-  password: [{ required: true, message: '请输入密码!' }]
-})
+const rulesRef = computed(() => ({
+  username: [{ required: true, message: rawI18nText('adminLogin.usernameRequired', '请输入账号') }],
+  password: [{ required: true, message: rawI18nText('adminLogin.passwordRequired', '请输入密码') }]
+}))
 const { validate, validateInfos } = useForm(modelRef, rulesRef)
 
 // 定义事件

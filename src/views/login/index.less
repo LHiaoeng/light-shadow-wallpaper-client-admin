@@ -1,55 +1,129 @@
-@root-entry-name: 'default';
-@import (reference) 'ant-design-vue/es/style/themes/index';
-
-.container {
+.admin-auth {
+  position: relative;
   display: flex;
+  min-height: 100dvh;
   flex-direction: column;
-  height: 100vh;
-  overflow: auto;
-  background: @layout-body-background;
+  background-color: #fff6e8;
+  overflow-x: hidden;
 }
 
-.lang {
+.admin-auth__bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: #fff6e8;
+  pointer-events: none;
+}
+
+.admin-auth__bg-img {
+  display: block;
   width: 100%;
-  height: 40px;
-  line-height: 44px;
-  text-align: right;
-  text-align: center;
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
+}
+
+.admin-auth__header {
+  position: relative;
+  z-index: 2;
   display: flex;
-  align-items: flex-end;
-  flex-direction: column-reverse;
-  :deep(.ant-dropdown-trigger) {
-    margin-right: 24px;
-  }
+  width: 100%;
+  padding: 24px 40px 0;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.content {
-  flex: 1;
-  padding: 32px 0;
+.admin-auth__lockup {
+  display: block;
+  width: auto;
+  height: 44px;
+  object-fit: contain;
 }
 
-@media (min-width: @screen-md-min) {
-  .container {
-    background-image: url('@/assets/backgroud.svg');
-    background-repeat: no-repeat;
-    background-position: center 110px;
-    background-size: 100%;
-  }
-
-  .content {
-    padding: 32px 0 24px;
-  }
-}
-
-:deep(.icon) {
-  margin-left: 8px;
-  color: rgba(0, 0, 0, 0.2);
-  font-size: 24px;
-  vertical-align: middle;
-  cursor: pointer;
-  transition: color 0.3s;
+.admin-auth__lang :deep(.ant-dropdown-trigger) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 6px;
+  color: #595959;
+  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms cubic-bezier(0.22, 1, 0.36, 1);
 
   &:hover {
-    color: @primary-color;
+    background-color: rgb(0 0 0 / 5%);
+    color: #2b231e;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ant-primary-color, #d66912);
+    outline-offset: 2px;
+  }
+}
+
+.admin-auth__stage {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: 1;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 20px 72px 32px 48px;
+  grid-template-columns: minmax(0, 1fr) minmax(380px, 420px);
+  align-items: center;
+}
+
+.admin-auth__slot {
+  grid-column: 2;
+  width: 100%;
+}
+
+.admin-auth__card {
+  width: 100%;
+  padding: 36px 36px 32px;
+  border: 1px solid rgb(214 105 18 / 12%);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 88%);
+  box-shadow: 0 12px 36px rgb(43 35 30 / 8%), 0 2px 8px rgb(43 35 30 / 4%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+@media (max-width: 959px) {
+  .admin-auth__bg-img {
+    object-position: center top;
+    opacity: 0.22;
+  }
+
+  .admin-auth__header {
+    padding: 16px 20px 0;
+  }
+
+  .admin-auth__lockup {
+    height: 36px;
+  }
+
+  .admin-auth__stage {
+    padding: 24px 16px 32px;
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .admin-auth__slot {
+    grid-column: 1;
+    max-width: 420px;
+  }
+
+  .admin-auth__card {
+    padding: 28px 24px 24px;
+    background: rgb(255 255 255 / 94%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-auth__lang :deep(.ant-dropdown-trigger) {
+    transition: none;
   }
 }
