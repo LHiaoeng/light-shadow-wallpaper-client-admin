@@ -8,6 +8,7 @@ export interface CalendarQuery {
   endDate?: string
 }
 export interface Activity {
+  source?: string
   id?: number
   title: string
   gameLine: string

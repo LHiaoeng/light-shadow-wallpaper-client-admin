@@ -6,9 +6,18 @@
     row-key="id"
     :columns="columns"
     :request="request"
-    :scroll="{ x: 1420 }"
+    :scroll="{ x: 1620 }"
   >
     <template #toolBarRender>
+      <a-dropdown v-if="hasPermission('lol:calendar:activity:edit')" :disabled="syncing">
+        <a-button :loading="syncing">同步活动 ▾</a-button>
+        <template #overlay>
+          <a-menu @click="({ key }) => sync(String(key))">
+            <a-menu-item key="ALL">全部同步</a-menu-item>
+            <a-menu-item v-for="(label, source) in sources" :key="source">{{ label }}</a-menu-item>
+          </a-menu>
+        </template>
+      </a-dropdown>
       <new-button v-if="hasPermission('lol:calendar:activity:add')" @click="modal?.open()" />
     </template>
     <template #bodyCell="{ column, record }">
@@ -18,6 +27,9 @@
         <a-tag v-if="record.redeemCodes?.length">口令×{{ record.redeemCodes.length }}</a-tag>
         {{ record.title }}
       </template>
+      <template v-else-if="column.key === 'source'">{{
+        sources[record.source] || '人工录入'
+      }}</template>
       <dict-text
         v-else-if="column.key === 'gameLine'"
         dict-code="lol_calendar_game_line"
@@ -65,12 +77,61 @@ import { OperationGroup } from '@/components/Operation'
 import { useAuthorize } from '@/hooks/permission'
 import { doRequest } from '@/utils/axios/request'
 import { mergePageParam } from '@/utils/page-utils'
-import { getActivity, pageActivities, changeStatus, deleteActivity } from '@/api/lol/calendar'
+import { Modal } from 'ant-design-vue'
+import { h } from 'vue'
+import {
+  syncActivities,
+  getActivity,
+  pageActivities,
+  changeStatus,
+  deleteActivity
+} from '@/api/lol/calendar'
 import { statuses, type CalendarQuery } from '@/api/lol/calendar/types'
 import CalendarActivityFormModal from './CalendarActivityFormModal.vue'
 import CalendarActivityPageSearch from './CalendarActivityPageSearch.vue'
 defineOptions({ name: 'CalendarActivityPage' })
 const { hasPermission } = useAuthorize()
+const sources: Record<string, string> = {
+  LOL_SUMMONING_CENTER: '端游召唤中心',
+  TFT_SUMMONING_CENTER: '云顶召唤中心',
+  XINYUE_GALA: '心悦巅峰盛典',
+  LOL_WEBSITE: '官网活动中心'
+}
+const syncing = ref(false)
+function sync(source: string) {
+  if (syncing.value) return
+  syncing.value = true
+  doRequest(syncActivities(source), {
+    onSuccess: ({ data }) => {
+      reload()
+      const lines = data.map(row =>
+        [
+          row.name +
+            '：新增 ' +
+            row.created +
+            '，更新 ' +
+            row.updated +
+            '，跳过 ' +
+            row.skipped +
+            '，失败 ' +
+            row.failed,
+          ...row.messages
+        ].join('\n')
+      )
+      Modal.info({
+        title: data.some(row => row.failed) ? '同步完成，部分失败' : '同步完成',
+        content: h(
+          'div',
+          { style: { whiteSpace: 'pre-wrap', maxHeight: '60vh', overflow: 'auto' } },
+          lines.join('\n\n')
+        )
+      })
+    },
+    onFinally: () => {
+      syncing.value = false
+    }
+  })
+}
 const table = ref<ProTableInstanceExpose>()
 const modal = ref<InstanceType<typeof CalendarActivityFormModal>>()
 let query: CalendarQuery = {}
@@ -100,6 +161,7 @@ function remove(id: number) {
 const statusLabel = (status: keyof typeof statuses) => statuses[status]
 const columns: ProColumns[] = [
   { title: '标题', key: 'title', width: 260 },
+  { title: '数据来源', key: 'source', width: 150 },
   { title: '游戏线', key: 'gameLine', width: 154 },
   { title: '分类', key: 'category', width: 120 },
   { title: '活动时间（北京时间）', key: 'time', width: 330 },
