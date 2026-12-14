@@ -92,9 +92,12 @@ import CalendarActivityPageSearch from './CalendarActivityPageSearch.vue'
 defineOptions({ name: 'CalendarActivityPage' })
 const { hasPermission } = useAuthorize()
 const sources: Record<string, string> = {
+  LOL_ACTIVITY_CENTER: '端游活动中心',
+  TFT_ACTIVITY_CENTER: '云顶活动中心',
   LOL_SUMMONING_CENTER: '端游召唤中心',
   TFT_SUMMONING_CENTER: '云顶召唤中心',
   XINYUE_GALA: '心悦巅峰盛典',
+  XINYUE_HISTORY: '心悦巅峰榜（历史补录）',
   LOL_WEBSITE: '官网活动中心'
 }
 const syncing = ref(false)
