@@ -28,6 +28,8 @@ export default defineConfig({
         target: serverAddress,
         changeOrigin: true,
         ws: true,
+        timeout: 600000,
+        proxyTimeout: 600000,
         rewrite: path => {
           return path.replace(/^\/api/, '')
         }

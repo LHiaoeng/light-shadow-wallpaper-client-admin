@@ -11,6 +11,9 @@
             >
               授权阿里云盘
             </a-button>
+            <a-button :href="ALIPAN_WEB_RELEASES_URL" target="_blank" rel="noopener noreferrer">
+              打开网页版目录
+            </a-button>
             <a-button v-if="hasPermission('adrive:auth:manage')" @click="loadOverview">
               刷新状态
             </a-button>
@@ -65,10 +68,10 @@
       <a-card v-if="hasPermission('adrive:user:read')" title="用户与 Drive 信息">
         <a-descriptions bordered :column="descriptionColumn">
           <a-descriptions-item label="用户ID">
-            {{ valueText(userInfo, 'user_id') || tokenInfo?.userId || '-' }}
+            {{ displayUserId }}
           </a-descriptions-item>
           <a-descriptions-item label="昵称">
-            {{ valueText(userInfo, 'nick_name') || valueText(userInfo, 'user_name') || '-' }}
+            {{ displayUserName }}
           </a-descriptions-item>
           <a-descriptions-item label="默认 Drive">
             {{ valueText(driveInfo, 'default_drive_id') }}
@@ -99,7 +102,7 @@
         </a-row>
       </a-card>
 
-      <a-card v-if="hasPermission('adrive:user:read')" title="Scope 权限">
+      <a-card v-if="hasPermission('adrive:user:read')" title="授权权限（Scope）">
         <a-alert
           v-if="missingScopes.length > 0"
           class="scope-alert"
@@ -108,13 +111,16 @@
           message="阿里云盘授权权限不完整，请确认开发者门户已申请权限后重新授权。"
         />
         <a-space wrap>
-          <a-tag
-            v-for="scope in requiredScopes"
-            :key="scope"
-            :color="grantedScopes.includes(scope) ? 'green' : 'red'"
-          >
-            {{ scope }}
-          </a-tag>
+          <a-tooltip v-for="scope in requiredScopes" :key="scope" :title="scope">
+            <a-tag :color="grantedScopes.includes(scope) ? 'green' : 'red'">
+              {{ scopeLabel(scope) }}
+            </a-tag>
+          </a-tooltip>
+          <a-tooltip v-for="scope in extraGrantedScopes" :key="scope" :title="scope">
+            <a-tag color="blue">
+              {{ scopeLabel(scope) }}
+            </a-tag>
+          </a-tooltip>
         </a-space>
       </a-card>
 
@@ -177,6 +183,7 @@ import {
 import type { AdriveInfoRecord } from '@/api/adrive/user'
 import { createAdriveFile, listAdriveFiles } from '@/api/adrive/file'
 import type { AdriveFileItem } from '@/api/adrive/file/types'
+import { ALIPAN_WEB_RELEASES_URL } from '@/views/windows-release/shareParser'
 
 defineOptions({ name: 'AdrivePage' })
 
@@ -191,6 +198,14 @@ const scopesInfo = ref<AdriveInfoRecord>({})
 const fileList = ref<AdriveFileItem[]>([])
 
 const requiredScopes = ['user:base', 'file:all:read', 'file:all:write']
+const scopeLabels: Record<string, string> = {
+  'user:base': '用户基本信息',
+  'file:all:read': '文件只读权限',
+  'file:all:write': '文件写入权限',
+  'file:share:write': '创建文件分享',
+  'album:shared:read': '共享相册只读',
+  'album:shared:write': '共享相册写入'
+}
 const descriptionColumn = { xs: 1, sm: 1, md: 2, lg: 2, xl: 2, xxl: 2 }
 
 const tokenStatusColor = computed(() => {
@@ -205,20 +220,50 @@ const tokenStatusColor = computed(() => {
 
 const grantedScopes = computed(() => {
   const rawScopes = scopesInfo.value.scopes
+  const parsed: string[] = []
   if (Array.isArray(rawScopes)) {
-    return rawScopes.filter((scope): scope is string => typeof scope === 'string')
+    for (const item of rawScopes) {
+      if (typeof item === 'string' && item.trim()) {
+        parsed.push(item.trim())
+      } else if (isRecord(item) && typeof item.scope === 'string' && item.scope.trim()) {
+        parsed.push(item.scope.trim())
+      }
+    }
+  } else if (typeof rawScopes === 'string') {
+    parsed.push(...rawScopes.split(/[,\s]+/).filter(Boolean))
   }
-  if (typeof rawScopes === 'string') {
-    return rawScopes.split(/[,\s]+/).filter(Boolean)
+  if (parsed.length === 0 && tokenInfo.value?.scopes) {
+    parsed.push(...tokenInfo.value.scopes.split(/[,\s]+/).filter(Boolean))
   }
-  if (tokenInfo.value?.scopes) {
-    return tokenInfo.value.scopes.split(/[,\s]+/).filter(Boolean)
-  }
-  return []
+  return Array.from(new Set(parsed))
 })
+
+const extraGrantedScopes = computed(() =>
+  grantedScopes.value.filter(scope => !requiredScopes.includes(scope))
+)
 
 const missingScopes = computed(() =>
   requiredScopes.filter(scope => !grantedScopes.value.includes(scope))
+)
+
+const displayUserId = computed(
+  () =>
+    rawText(userInfo.value, 'user_id') ||
+    rawText(userInfo.value, 'id') ||
+    rawText(driveInfo.value, 'user_id') ||
+    tokenInfo.value?.userId ||
+    '-'
+)
+
+const displayUserName = computed(
+  () =>
+    rawText(userInfo.value, 'nick_name') ||
+    rawText(userInfo.value, 'name') ||
+    rawText(driveInfo.value, 'nick_name') ||
+    rawText(driveInfo.value, 'name') ||
+    rawText(userInfo.value, 'user_name') ||
+    tokenInfo.value?.userName ||
+    '-'
 )
 
 const personalSpaceInfo = computed(() => {
@@ -303,7 +348,7 @@ const handleListRoot = async () => {
   try {
     const res = await listAdriveFiles({
       drive_id: tokenInfo.value.activeDriveId,
-      parent_file_id: 'root',
+      parent_file_id: rawText(driveInfo.value, 'folder_id') || 'root',
       limit: 10,
       type: 'all',
       fields: '*'
@@ -322,7 +367,7 @@ const handleCreateRootFolder = () => {
   doRequest(
     createAdriveFile({
       drive_id: tokenInfo.value.activeDriveId,
-      parent_file_id: 'root',
+      parent_file_id: rawText(driveInfo.value, 'folder_id') || 'root',
       name: 'LightShadowWallpaper',
       type: 'folder',
       check_name_mode: 'refuse'
@@ -332,6 +377,11 @@ const handleCreateRootFolder = () => {
       onSuccess: () => handleListRoot()
     }
   )
+}
+
+function scopeLabel(scope: string) {
+  const name = scopeLabels[scope]
+  return name ? `${name} (${scope})` : scope
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -349,15 +399,19 @@ function toNumber(value: unknown) {
   return 0
 }
 
-function valueText(record: AdriveInfoRecord, key: string) {
+function rawText(record: AdriveInfoRecord, key: string) {
   const value = record[key]
   if (value === undefined || value === null || value === '') {
-    return '-'
+    return ''
   }
   if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
     return String(value)
   }
   return JSON.stringify(value)
+}
+
+function valueText(record: AdriveInfoRecord, key: string) {
+  return rawText(record, key) || '-'
 }
 
 function formatBytes(size?: number) {
