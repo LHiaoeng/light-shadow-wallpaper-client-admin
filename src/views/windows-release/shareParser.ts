@@ -127,3 +127,31 @@ export function parseCloudShareText(rawText: string): ParsedCloudShareResult {
     version: versionMatch?.[1]
   }
 }
+
+export function extractChangelogForVersion(rawText: string, version?: string): string {
+  const text = rawText.replace(/\r\n/g, '\n')
+  if (version && /^\d+\.\d+\.\d+\.\d+$/.test(version)) {
+    const escapedVersion = version.replace(/\./g, '\\.')
+    const heading = new RegExp(`^##\\s+v?${escapedVersion}(?:$|\\s|\\()`, 'i')
+    const lines = text.split('\n')
+    const start = lines.findIndex(line => heading.test(line))
+    if (start >= 0) {
+      const end = lines.findIndex((line, index) => index > start && /^##\s+/.test(line))
+      return lines
+        .slice(start + 1, end < 0 ? lines.length : end)
+        .join('\n')
+        .trim()
+    }
+  }
+  return text.trim()
+}
+
+export function formatReleaseAnnouncement(version: string, changelog: string): string {
+  return [
+    `面包集壁纸 Windows v${version} 已发布`,
+    changelog.trim(),
+    `官网下载：${WALLPAPER_OFFICIAL_SITE_URL}#download`
+  ]
+    .filter(Boolean)
+    .join('\n\n')
+}

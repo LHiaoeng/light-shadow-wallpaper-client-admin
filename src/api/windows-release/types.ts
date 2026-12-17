@@ -37,6 +37,12 @@ export interface WindowsReleaseCurrent {
   manifest: WindowsReleaseManifest | null
 }
 
+export interface WindowsReleaseChangelog {
+  version: string
+  changelog: string
+  sourceUrl?: string
+}
+
 export interface WindowsReleaseArchiveResponse {
   version: string
   fileName: string

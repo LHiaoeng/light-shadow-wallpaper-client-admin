@@ -4,6 +4,7 @@ import type { ApiResult } from '@/api/types'
 import type {
   WindowsReleaseArchiveResponse,
   WindowsReleaseArchiveTask,
+  WindowsReleaseChangelog,
   WindowsReleaseCurrent,
   WindowsReleasePublishRequest,
   WindowsReleaseRecord,
@@ -16,6 +17,12 @@ export function listWindowsReleases() {
 
 export function getCurrentWindowsRelease() {
   return httpClient.get<ApiResult<WindowsReleaseCurrent>>('/windows-release/current')
+}
+
+export function getWindowsReleaseChangelog(version: string) {
+  return httpClient.get<ApiResult<WindowsReleaseChangelog>>('/windows-release/changelog', {
+    params: { version }
+  })
 }
 
 export function archiveWindowsRelease(

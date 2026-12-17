@@ -59,6 +59,17 @@
             >
               进入官网
             </a-button>
+            <a-button
+              v-if="activeManifest"
+              size="small"
+              @click="
+                copyText(
+                  formatReleaseAnnouncement(activeManifest.version, activeManifest.changelog ?? '')
+                )
+              "
+            >
+              复制更新公告
+            </a-button>
             <a-button @click="loadAll">刷新数据</a-button>
           </a-space>
         </template>
@@ -478,9 +489,29 @@
           </a-form-item>
 
           <a-form-item label="版本更新日志（changelog）">
+            <a-space wrap class="changelog-actions">
+              <a-button size="small" :loading="fetchingChangelog" @click="handleFetchChangelog">
+                从仓库拉取
+              </a-button>
+              <a-button size="small" @click="changelogFileInputRef?.click()">导入文件</a-button>
+              <a-button
+                size="small"
+                :disabled="!publishForm.version.trim() && !publishForm.changelog.trim()"
+                @click="handleCopyAnnouncement"
+              >
+                复制更新公告
+              </a-button>
+            </a-space>
+            <input
+              ref="changelogFileInputRef"
+              type="file"
+              accept=".txt,.md,text/plain,text/markdown"
+              hidden
+              @change="handleImportChangelog"
+            />
             <a-textarea
               v-model:value="publishForm.changelog"
-              :rows="3"
+              :rows="4"
               placeholder="简要说明本次版本更新内容，将同时写入 latest.json"
             />
           </a-form-item>
@@ -648,6 +679,7 @@ import {
   getCurrentWindowsRelease,
   getLatestWindowsReleaseArchiveTask,
   getWindowsReleaseArchiveTask,
+  getWindowsReleaseChangelog,
   listWindowsReleases,
   publishWindowsRelease,
   rollbackWindowsRelease,
@@ -665,6 +697,8 @@ import {
   BAIDU_WEB_RELEASES_URL,
   WALLPAPER_OFFICIAL_SITE_URL,
   buildCloudWebUrl,
+  extractChangelogForVersion,
+  formatReleaseAnnouncement,
   parseCloudShareText
 } from './shareParser'
 import type { ParsedCloudShare } from './shareParser'
@@ -680,6 +714,8 @@ const uploadPercent = ref(0)
 const uploadStatus = ref<'normal' | 'active' | 'success' | 'exception'>('normal')
 const archiveError = ref('')
 const sharePasteText = ref('')
+const fetchingChangelog = ref(false)
+const changelogFileInputRef = ref<HTMLInputElement | null>(null)
 
 const baiduAuthStatus = ref<'unknown' | 'enabled' | 'unbound'>('unknown')
 const alipanAuthStatus = ref<'unknown' | 'enabled' | 'unbound'>('unknown')
@@ -738,6 +774,9 @@ const publishForm = reactive({
 })
 
 const activeManifest = computed(() => currentData.value?.manifest || null)
+const changelogTargetVersion = computed(
+  () => publishForm.version.trim() || archiveForm.version.trim() || archiveTask.value?.version || ''
+)
 
 const formattedCurrentManifest = computed(() =>
   currentData.value?.manifest ? JSON.stringify(currentData.value.manifest, null, 2) : ''
@@ -1027,6 +1066,56 @@ const handleMirrorUrlPaste = (event: ClipboardEvent, mirror: ReleaseMirror) => {
     return
   }
   applyParsedShares(parsed.items, parsed.version)
+}
+
+async function handleFetchChangelog() {
+  const version = changelogTargetVersion.value
+  if (!/^\d+\.\d+\.\d+\.\d+$/.test(version)) {
+    message.warning('请先填写 4 段版本号，例如 2.2.3.0')
+    return
+  }
+  if (!publishForm.version.trim()) {
+    publishForm.version = version
+  }
+
+  fetchingChangelog.value = true
+  const failureHint = '拉取失败，可直接导入本地 changelog.txt 或 CHANGELOG.md'
+  try {
+    const res = await getWindowsReleaseChangelog(version)
+    if (typeof res.data?.changelog !== 'string') {
+      message.warning(failureHint)
+      return
+    }
+    publishForm.changelog = res.data.changelog
+    message.success(`已从仓库拉取 v${version} 更新日志`)
+  } catch {
+    message.warning(failureHint)
+  } finally {
+    fetchingChangelog.value = false
+  }
+}
+
+async function handleImportChangelog(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) {
+    return
+  }
+  const version = changelogTargetVersion.value
+  try {
+    const text = await file.text()
+    publishForm.changelog = extractChangelogForVersion(text, version)
+    message.success(`已导入 ${file.name} 的更新日志`)
+  } catch {
+    message.warning('读取更新日志失败，请重新选择文件')
+  } finally {
+    input.value = ''
+  }
+}
+
+function handleCopyAnnouncement() {
+  const version = publishForm.version.trim() || archiveTask.value?.version || ''
+  return copyText(formatReleaseAnnouncement(version, publishForm.changelog))
 }
 
 const cloneMirrors = (mirrors: ReleaseMirror[]): ReleaseMirror[] =>
@@ -1427,6 +1516,10 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+}
+
+.changelog-actions {
+  margin-bottom: 8px;
 }
 
 .mirror-list {
