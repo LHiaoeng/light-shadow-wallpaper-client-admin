@@ -36,7 +36,7 @@ export function buildCloudWebUrl(provider: string, remotePath?: string | null): 
 }
 
 const SHARE_URL_PATTERN =
-  /https?:\/\/(?:(?:pan|yun)\.baidu\.com|(?:www\.)?(?:alipan\.com|aliyundrive\.com))\/s\/[A-Za-z0-9_-]+(?:\?[^\s，。、；：）)】》'"<>]*)?/gi
+  /https?:\/\/(?:(?:pan|yun)\.baidu\.com|(?:www\.)?(?:alipan\.com|aliyundrive\.com))\/s\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*(?:\?[^\s，。、；：）)】》'"<>]*)?/gi
 
 const EXTRACT_CODE_PATTERN = /(?:提取码|密码|访问码|口令)\s*[:：]?\s*([A-Za-z0-9]{4,8})/i
 

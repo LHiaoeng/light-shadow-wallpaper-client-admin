@@ -125,7 +125,9 @@
                   <a-tag v-if="mirror.code" style="margin-left: 8px">
                     提取码：{{ mirror.code }}
                   </a-tag>
-                  <a-tag v-if="mirror.format" style="margin-left: 4px">.{{ mirror.format }}</a-tag>
+                  <a-tag v-if="mirror.format" style="margin-left: 4px">
+                    {{ mirrorFormatLabel(mirror.format) }}
+                  </a-tag>
                 </div>
               </a-space>
               <span v-else>-</span>
@@ -441,7 +443,8 @@
                   style="width: 110px"
                   placeholder="提取码(可选)"
                 />
-                <a-select v-model:value="mirror.format" style="width: 90px">
+                <a-select v-model:value="mirror.format" style="width: 100px">
+                  <a-select-option value="folder">文件夹</a-select-option>
                   <a-select-option value="exe">.exe</a-select-option>
                   <a-select-option value="zip">.zip</a-select-option>
                 </a-select>
@@ -452,7 +455,16 @@
                 />
                 <a-button danger type="link" @click="removeMirror(index)">删除</a-button>
               </div>
-              <a-button type="dashed" @click="addMirror">新增镜像渠道</a-button>
+              <a-space wrap>
+                <a-button type="dashed" @click="addMirror">新增镜像渠道</a-button>
+                <a-button
+                  v-if="activeManifest?.mirrors?.length"
+                  type="link"
+                  @click="reuseCurrentMirrors"
+                >
+                  沿用当前线上网盘链接
+                </a-button>
+              </a-space>
             </div>
           </a-form-item>
 
@@ -687,8 +699,8 @@ const archiveForm = reactive({
 
 function createDefaultMirrors(): ReleaseMirror[] {
   return [
-    { provider: 'baidu', label: '百度网盘', url: '', code: '', format: 'exe', note: '' },
-    { provider: 'alipan', label: '阿里云盘', url: '', code: '', format: 'exe', note: '' }
+    { provider: 'baidu', label: '百度网盘', url: '', code: '', format: 'folder', note: '' },
+    { provider: 'alipan', label: '阿里云盘', url: '', code: '', format: 'folder', note: '' }
   ]
 }
 
@@ -940,7 +952,7 @@ const applyParsedShares = (items: ParsedCloudShare[], version?: string) => {
         label: item.label,
         url: item.url,
         code: item.code,
-        format: 'exe',
+        format: 'folder',
         note: ''
       })
     }
@@ -996,6 +1008,32 @@ const handleMirrorUrlPaste = (event: ClipboardEvent, mirror: ReleaseMirror) => {
   applyParsedShares(parsed.items, parsed.version)
 }
 
+const cloneMirrors = (mirrors: ReleaseMirror[]): ReleaseMirror[] =>
+  mirrors.map(m => ({
+    provider: m.provider || 'baidu',
+    label: m.label || '',
+    url: m.url || '',
+    code: m.code || '',
+    format: m.format || 'folder',
+    note: m.note || ''
+  }))
+
+const reuseCurrentMirrors = () => {
+  const currentMirrors = activeManifest.value?.mirrors
+  if (!currentMirrors || currentMirrors.length === 0) {
+    message.warning('当前线上版本暂无可沿用的网盘分享链接')
+    return
+  }
+  publishForm.mirrors = cloneMirrors(currentMirrors)
+  message.success('已沿用当前线上版本的网盘分享链接')
+}
+
+function mirrorFormatLabel(format?: string) {
+  const normalized = (format || '').trim().toLowerCase()
+  if (normalized === 'folder') return '文件夹'
+  return normalized ? `.${normalized}` : ''
+}
+
 const applyTaskToPublish = () => {
   if (!archiveTask.value) {
     return
@@ -1004,7 +1042,14 @@ const applyTaskToPublish = () => {
   publishForm.fileName = archiveTask.value.fileName
   publishForm.fileSizeBytes = archiveTask.value.fileSizeBytes
   publishForm.sha256 = archiveTask.value.sha256
-  message.info('已带入归档制品信息，请填入网盘分享链接后发布')
+  const hasFilledMirror = publishForm.mirrors.some(m => m.url && m.url.trim().length > 0)
+  const currentMirrors = activeManifest.value?.mirrors
+  if (!hasFilledMirror && currentMirrors && currentMirrors.length > 0) {
+    publishForm.mirrors = cloneMirrors(currentMirrors)
+    message.info('已带入归档制品信息，并自动沿用当前线上网盘分享链接')
+    return
+  }
+  message.info('已带入归档制品信息，请核对网盘分享链接后发布')
 }
 
 const fillPublishFromRecord = (record: WindowsReleaseRecord) => {
@@ -1044,7 +1089,7 @@ const addMirror = () => {
     label: '百度网盘',
     url: '',
     code: '',
-    format: 'exe',
+    format: 'folder',
     note: ''
   })
 }

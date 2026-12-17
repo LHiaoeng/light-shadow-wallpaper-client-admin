@@ -3,7 +3,7 @@ export interface ReleaseMirror {
   label: string
   url: string
   code?: string
-  format?: 'exe' | 'zip' | string
+  format?: 'exe' | 'zip' | 'folder' | string
   note?: string
 }
 
