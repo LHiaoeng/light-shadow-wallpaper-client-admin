@@ -50,6 +50,15 @@
             >
               阿里云盘网页版
             </a-button>
+            <a-button
+              size="small"
+              type="link"
+              :href="WALLPAPER_OFFICIAL_SITE_URL"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              进入官网
+            </a-button>
             <a-button @click="loadAll">刷新数据</a-button>
           </a-space>
         </template>
@@ -526,6 +535,17 @@
 
       <!-- 4. 历史版本与一键回滚 -->
       <a-card title="历史发版记录与一键回滚">
+        <template #extra>
+          <a-button
+            size="small"
+            type="link"
+            :href="WALLPAPER_OFFICIAL_SITE_URL"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            进入官网
+          </a-button>
+        </template>
         <a-table
           :data-source="releaseList"
           :columns="columns"
@@ -643,6 +663,7 @@ import type {
 import {
   ALIPAN_WEB_RELEASES_URL,
   BAIDU_WEB_RELEASES_URL,
+  WALLPAPER_OFFICIAL_SITE_URL,
   buildCloudWebUrl,
   parseCloudShareText
 } from './shareParser'

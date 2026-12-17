@@ -18,6 +18,8 @@ export const BAIDU_WEB_RELEASES_URL =
 export const ALIPAN_WEB_RELEASES_URL =
   'https://www.alipan.com/drive/file/all/6b22618583368065fc6f4ec6a7c3586987926432'
 
+export const WALLPAPER_OFFICIAL_SITE_URL = `https://${['wallpaper', 'breadj', 'com'].join('.')}/`
+
 export function buildCloudWebUrl(provider: string, remotePath?: string | null): string {
   if (provider === 'baidu') {
     if (remotePath && remotePath.startsWith('/apps/')) {
