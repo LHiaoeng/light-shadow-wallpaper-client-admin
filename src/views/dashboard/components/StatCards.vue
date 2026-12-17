@@ -23,11 +23,11 @@
       >
         <template #title>
           <span class="stat-title">
-            <span class="stat-title-left">
-              <holder-outlined v-if="editing" class="stat-drag-handle" />
+            <a-space :size="6" align="center">
+              <component :is="item.icon" class="stat-icon" />
               <span>{{ t(item.titleKey) }}</span>
-            </span>
-            <component :is="item.icon" class="stat-icon" />
+            </a-space>
+            <holder-outlined v-if="editing" class="stat-drag-handle" />
           </span>
         </template>
       </a-statistic>
@@ -138,20 +138,15 @@ const handleReorder = (items: StatCardItem[]) => {
   gap: 8px;
 }
 
-.stat-title-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-
 .stat-drag-handle {
+  display: block;
   flex-shrink: 0;
   color: rgba(0, 0, 0, 0.35);
 }
 
 .stat-icon {
-  font-size: 16px;
+  display: block;
+  font-size: 14px;
   color: var(--ant-primary-color, @primary-color);
   opacity: 0.85;
 }

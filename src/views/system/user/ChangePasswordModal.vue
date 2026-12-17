@@ -126,7 +126,7 @@ const handleClose = () => {
 }
 
 defineExpose({
-  open(record: SysUserPageVO) {
+  open(record: Pick<SysUserPageVO, 'userId' | 'username'>) {
     resetFields()
     openModal()
     formModel.userId = record.userId

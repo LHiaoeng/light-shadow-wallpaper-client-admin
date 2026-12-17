@@ -104,6 +104,7 @@ declare module '@vue/runtime-core' {
     Editor: typeof import('./../src/components/Editor/index.vue')['default']
     FileAddOutlined: typeof import('@ant-design/icons-vue')['FileAddOutlined']
     FileAnalyzer: typeof import('./../src/components/FileAnalyzer/index.vue')['default']
+    HolderOutlined: typeof import('@ant-design/icons-vue')['HolderOutlined']
     IconSelector: typeof import('./../src/components/IconSelector/IconSelector.vue')['default']
     IconSelectorModal: typeof import('./../src/components/IconSelector/IconSelectorModal.vue')['default']
     InteractionOutlined: typeof import('@ant-design/icons-vue')['InteractionOutlined']

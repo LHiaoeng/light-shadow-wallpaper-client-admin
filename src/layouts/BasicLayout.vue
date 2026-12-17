@@ -119,8 +119,15 @@ function setRoutes() {
   return (routes.value = router.getRoutes())
 }
 setRoutes()
+const openSettingDrawer = () => {
+  settingDrawerCollapse.value = true
+}
 emitter.on('switch-language', setRoutes)
-onUnmounted(() => emitter.off('switch-language', setRoutes))
+emitter.on('open-setting-drawer', openSettingDrawer)
+onUnmounted(() => {
+  emitter.off('switch-language', setRoutes)
+  emitter.off('open-setting-drawer', openSettingDrawer)
+})
 
 const toHome = () => {
   router.push({ path: '/' })

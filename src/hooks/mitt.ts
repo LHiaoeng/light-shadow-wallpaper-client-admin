@@ -11,6 +11,8 @@ type Events = {
   'announcement-push': AnnouncementPushMessage
   // 关闭公告
   'announcement-close': AnnouncementCloseMessage
+  // 打开界面布局设置抽屉
+  'open-setting-drawer': void
 }
 
 export const emitter = mitt<Events>()

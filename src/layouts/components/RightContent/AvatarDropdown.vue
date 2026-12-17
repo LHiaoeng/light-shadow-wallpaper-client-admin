@@ -15,10 +15,6 @@
             <UserOutlined />
             个人中心
           </a-menu-item>
-          <a-menu-item key="settings">
-            <SettingOutlined />
-            个人设置
-          </a-menu-item>
           <a-menu-divider style="margin: 4px 0" />
         </template>
 
@@ -29,10 +25,13 @@
       </a-menu>
     </template>
   </header-dropdown>
+
+  <account-drawer ref="accountDrawerRef" />
 </template>
 
 <script setup lang="ts">
 import HeaderDropdown from '@/layouts/components/HeaderDropdown'
+import AccountDrawer from './AccountDrawer.vue'
 import type { MenuInfo } from 'ant-design-vue/es/menu/src/interface'
 import { Modal } from 'ant-design-vue'
 import { logout } from '@/api/auth'
@@ -49,6 +48,7 @@ const props = withDefaults(defineProps<GlobalHeaderRightProps>(), {
   menu: true
 })
 const loading = ref(false)
+const accountDrawerRef = ref<InstanceType<typeof AccountDrawer>>()
 
 const userStore = useUserStore()
 
@@ -89,7 +89,9 @@ const loginOut = () => {
 
 const onMenuClick = (event: MenuInfo) => {
   const { key } = event
-  if (key === 'logout') {
+  if (key === 'center') {
+    accountDrawerRef.value?.open()
+  } else if (key === 'logout') {
     loginOut()
   }
 }
