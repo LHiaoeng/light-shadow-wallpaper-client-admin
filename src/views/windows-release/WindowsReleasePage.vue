@@ -496,7 +496,7 @@
               <a-button size="small" @click="changelogFileInputRef?.click()">导入文件</a-button>
               <a-button
                 size="small"
-                :disabled="!publishForm.version.trim() && !publishForm.changelog.trim()"
+                :disabled="!hasValidChangelogTargetVersion"
                 @click="handleCopyAnnouncement"
               >
                 复制更新公告
@@ -695,10 +695,11 @@ import type {
 import {
   ALIPAN_WEB_RELEASES_URL,
   BAIDU_WEB_RELEASES_URL,
+  MAX_CHANGELOG_FILE_BYTES,
   WALLPAPER_OFFICIAL_SITE_URL,
   buildCloudWebUrl,
-  extractChangelogForVersion,
   formatReleaseAnnouncement,
+  parseChangelogFileContent,
   parseCloudShareText
 } from './shareParser'
 import type { ParsedCloudShare } from './shareParser'
@@ -716,6 +717,7 @@ const archiveError = ref('')
 const sharePasteText = ref('')
 const fetchingChangelog = ref(false)
 const changelogFileInputRef = ref<HTMLInputElement | null>(null)
+let changelogRequestSeq = 0
 
 const baiduAuthStatus = ref<'unknown' | 'enabled' | 'unbound'>('unknown')
 const alipanAuthStatus = ref<'unknown' | 'enabled' | 'unbound'>('unknown')
@@ -776,6 +778,9 @@ const publishForm = reactive({
 const activeManifest = computed(() => currentData.value?.manifest || null)
 const changelogTargetVersion = computed(
   () => publishForm.version.trim() || archiveForm.version.trim() || archiveTask.value?.version || ''
+)
+const hasValidChangelogTargetVersion = computed(() =>
+  /^\d+\.\d+\.\d+\.\d+$/.test(changelogTargetVersion.value)
 )
 
 const formattedCurrentManifest = computed(() =>
@@ -1078,20 +1083,41 @@ async function handleFetchChangelog() {
     publishForm.version = version
   }
 
+  const seq = ++changelogRequestSeq
+  const initialChangelog = publishForm.changelog
   fetchingChangelog.value = true
   const failureHint = '拉取失败，可直接导入本地 changelog.txt 或 CHANGELOG.md'
   try {
     const res = await getWindowsReleaseChangelog(version)
-    if (typeof res.data?.changelog !== 'string') {
+    if (
+      seq !== changelogRequestSeq ||
+      changelogTargetVersion.value !== version ||
+      publishForm.changelog !== initialChangelog
+    ) {
+      return
+    }
+    if (res.data?.version && res.data.version !== version) {
+      message.warning(`拉取结果版本不匹配（期望 v${version}），已保留原内容`)
+      return
+    }
+    if (typeof res.data?.changelog !== 'string' || !res.data.changelog.trim()) {
       message.warning(failureHint)
       return
     }
     publishForm.changelog = res.data.changelog
     message.success(`已从仓库拉取 v${version} 更新日志`)
-  } catch {
-    message.warning(failureHint)
+  } catch (err: unknown) {
+    if (seq !== changelogRequestSeq) {
+      return
+    }
+    const axiosErr = err as { resolved?: boolean }
+    if (!axiosErr?.resolved) {
+      message.warning(failureHint)
+    }
   } finally {
-    fetchingChangelog.value = false
+    if (seq === changelogRequestSeq) {
+      fetchingChangelog.value = false
+    }
   }
 }
 
@@ -1101,20 +1127,52 @@ async function handleImportChangelog(event: Event) {
   if (!file) {
     return
   }
+  if (file.size > MAX_CHANGELOG_FILE_BYTES) {
+    message.warning('更新日志文件不能超过 512 KB，请确认选择的文件是否正确')
+    input.value = ''
+    return
+  }
   const version = changelogTargetVersion.value
+  const seq = ++changelogRequestSeq
+  const initialChangelog = publishForm.changelog
   try {
     const text = await file.text()
-    publishForm.changelog = extractChangelogForVersion(text, version)
-    message.success(`已导入 ${file.name} 的更新日志`)
+    if (
+      seq !== changelogRequestSeq ||
+      changelogTargetVersion.value !== version ||
+      publishForm.changelog !== initialChangelog
+    ) {
+      return
+    }
+    const parsed = parseChangelogFileContent(text, version)
+    if (!parsed.ok) {
+      message.warning(parsed.reason)
+      return
+    }
+    if (!publishForm.version.trim() && version) {
+      publishForm.version = version
+    }
+    publishForm.changelog = parsed.changelog
+    message.success(
+      parsed.matchedVersion
+        ? `已从 ${file.name} 提取 v${version} 更新日志`
+        : `已导入 ${file.name} 的更新日志`
+    )
   } catch {
-    message.warning('读取更新日志失败，请重新选择文件')
+    if (seq === changelogRequestSeq) {
+      message.warning('读取更新日志失败，请重新选择文件')
+    }
   } finally {
     input.value = ''
   }
 }
 
 function handleCopyAnnouncement() {
-  const version = publishForm.version.trim() || archiveTask.value?.version || ''
+  const version = changelogTargetVersion.value
+  if (!/^\d+\.\d+\.\d+\.\d+$/.test(version)) {
+    message.warning('请先填写 4 段版本号再复制更新公告')
+    return
+  }
   return copyText(formatReleaseAnnouncement(version, publishForm.changelog))
 }
 

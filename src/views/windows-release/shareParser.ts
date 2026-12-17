@@ -128,28 +128,83 @@ export function parseCloudShareText(rawText: string): ParsedCloudShareResult {
   }
 }
 
-export function extractChangelogForVersion(rawText: string, version?: string): string {
-  const text = rawText.replace(/\r\n/g, '\n')
-  if (version && /^\d+\.\d+\.\d+\.\d+$/.test(version)) {
+export const MAX_CHANGELOG_FILE_BYTES = 512 * 1024
+
+export type ParsedChangelogImport =
+  | { ok: true; changelog: string; matchedVersion: boolean }
+  | { ok: false; reason: string }
+
+const MULTI_VERSION_HEADING_PATTERN = /^##\s+v?\d+\.\d+\.\d+\.\d+(?:$|\s|\()/im
+
+function trimBlankEdgeLines(lines: string[]): string {
+  let start = 0
+  let end = lines.length
+  while (start < end && lines[start].trim().length === 0) {
+    start += 1
+  }
+  while (end > start && lines[end - 1].trim().length === 0) {
+    end -= 1
+  }
+  return lines.slice(start, end).join('\n')
+}
+
+function normalizeChangelogInput(rawText: string): string {
+  return rawText.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n')
+}
+
+export function parseChangelogFileContent(
+  rawText: string,
+  version?: string
+): ParsedChangelogImport {
+  const text = normalizeChangelogInput(rawText)
+  const lines = text.split('\n')
+  const hasMultiVersionHeadings = MULTI_VERSION_HEADING_PATTERN.test(text)
+
+  if (hasMultiVersionHeadings) {
+    if (!version || !/^\d+\.\d+\.\d+\.\d+$/.test(version)) {
+      return {
+        ok: false,
+        reason: '检测到多版本 CHANGELOG.md，请先填写 4 段版本号再导入'
+      }
+    }
     const escapedVersion = version.replace(/\./g, '\\.')
     const heading = new RegExp(`^##\\s+v?${escapedVersion}(?:$|\\s|\\()`, 'i')
-    const lines = text.split('\n')
     const start = lines.findIndex(line => heading.test(line))
-    if (start >= 0) {
-      const end = lines.findIndex((line, index) => index > start && /^##\s+/.test(line))
-      return lines
-        .slice(start + 1, end < 0 ? lines.length : end)
-        .join('\n')
-        .trim()
+    if (start < 0) {
+      return {
+        ok: false,
+        reason: `文件中未找到版本 v${version} 的更新日志章节，已保留原内容`
+      }
     }
+    const end = lines.findIndex((line, index) => index > start && /^##\s+/.test(line))
+    const section = trimBlankEdgeLines(lines.slice(start + 1, end < 0 ? lines.length : end))
+    if (!section) {
+      return {
+        ok: false,
+        reason: `版本 v${version} 的更新日志章节为空，已保留原内容`
+      }
+    }
+    return { ok: true, changelog: section, matchedVersion: true }
   }
-  return text.trim()
+
+  const plain = trimBlankEdgeLines(lines)
+  if (!plain) {
+    return { ok: false, reason: '导入的文件内容为空，已保留原内容' }
+  }
+  return { ok: true, changelog: plain, matchedVersion: false }
+}
+
+export function extractChangelogForVersion(rawText: string, version?: string): string {
+  const parsed = parseChangelogFileContent(rawText, version)
+  return parsed.ok ? parsed.changelog : ''
 }
 
 export function formatReleaseAnnouncement(version: string, changelog: string): string {
+  const cleanVersion = version.trim()
+  const cleanChangelog = trimBlankEdgeLines(normalizeChangelogInput(changelog).split('\n'))
   return [
-    `面包集壁纸 Windows v${version} 已发布`,
-    changelog.trim(),
+    cleanVersion ? `面包集壁纸 Windows v${cleanVersion} 已发布` : '面包集壁纸 Windows 新版本已发布',
+    cleanChangelog,
     `官网下载：${WALLPAPER_OFFICIAL_SITE_URL}#download`
   ]
     .filter(Boolean)
