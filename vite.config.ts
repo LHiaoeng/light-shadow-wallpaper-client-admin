@@ -89,10 +89,10 @@ export default defineConfig({
     },
 
     VueI18n({
-      runtimeOnly: true,
+      runtimeOnly: false,
       compositionOnly: true,
       fullInstall: true,
-      include: [fileURLToPath(new URL('locales/**', import.meta.url))]
+      include: [fileURLToPath(new URL('./src/locales/lang/**/*.json', import.meta.url))]
     })
   ],
   resolve: {
