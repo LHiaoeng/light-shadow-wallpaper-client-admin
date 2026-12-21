@@ -103,8 +103,8 @@ interface SysDictItemBase {
   status: DictItemStatus
   // 附加属性值
   attributes?: DictItemAttributes
-  // 排序
-  sort: number
+  // 排序（可留空，由后端收敛为 1..N 顺序槽位）
+  sort?: number
   // 备注
   remarks?: string
 }
@@ -112,7 +112,7 @@ interface SysDictItemBase {
 /**
  * 字典项分页视图对象，服务端返回
  */
-export interface SysDictItemPageVO {
+export interface SysDictItemPageVO extends SysDictItemBase {
   id: number
   createTime?: string
   updateTime?: string
@@ -122,6 +122,22 @@ export interface SysDictItemPageVO {
  * 系统字典项传输对象
  */
 export type SysDictItemDTO = SysDictItemBase
+
+/**
+ * 字典项批量重排参数
+ */
+export interface SysDictItemSortDTO {
+  dictCode: string
+  itemIds: number[]
+}
+
+/**
+ * WebSocket 字典变更消息体
+ */
+export interface DictChangeMessage {
+  type: 'dict-change'
+  dictCode: string
+}
 
 /**
  * 字典项属性

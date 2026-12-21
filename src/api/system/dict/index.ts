@@ -5,6 +5,8 @@ import type {
   SysDictDTO,
   SysDictItemDTO,
   SysDictItemPageParam,
+  SysDictItemPageVO,
+  SysDictItemSortDTO,
   SysDictPageParam,
   SysDictPageVO
 } from '@/api/system/dict/types'
@@ -78,6 +80,24 @@ export function pageDictItems(query?: SysDictItemPageParam) {
   return httpClient.get<ApiResult<SysDictPageVO>>('/system/dict/item/page', {
     params: query
   })
+}
+
+/**
+ * 获取指定字典的全部未删除字典项（按字典项顺序升序返回）
+ * @param dictCode 字典标识
+ */
+export function listDictItems(dictCode: string) {
+  return httpClient.get<ApiResult<SysDictItemPageVO[]>>('/system/dict/item/list', {
+    params: { dictCode }
+  })
+}
+
+/**
+ * 批量调整字典项顺序
+ * @param dto 字典标识与全量有序字典项 ID 列表
+ */
+export function sortDictItems(dto: SysDictItemSortDTO) {
+  return httpClient.put<ApiResult<void>>('/system/dict/item/sort', dto)
 }
 
 /**

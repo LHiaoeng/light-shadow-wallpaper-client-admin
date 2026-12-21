@@ -3,6 +3,7 @@ import type {
   AnnouncementCloseMessage,
   AnnouncementPushMessage
 } from '@/api/notify/announcement/types'
+import type { DictChangeMessage } from '@/api/system/dict/types'
 
 type Events = {
   // 切换语言
@@ -11,6 +12,8 @@ type Events = {
   'announcement-push': AnnouncementPushMessage
   // 关闭公告
   'announcement-close': AnnouncementCloseMessage
+  // 字典数据变更
+  'dict-change': DictChangeMessage
 }
 
 export const emitter = mitt<Events>()
