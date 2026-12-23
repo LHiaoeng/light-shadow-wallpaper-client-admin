@@ -15,7 +15,9 @@
     <template #toolBarRender>
       <a-space wrap>
         <a-dropdown v-if="canEdit" :disabled="syncing">
-          <a-button :loading="syncing">同步活动 <DownOutlined /></a-button>
+          <a-button :loading="syncing && syncingSource !== HISTORY_SOURCE">
+            同步活动 <DownOutlined />
+          </a-button>
           <template #overlay>
             <a-menu @click="({ key }) => sync(String(key))">
               <a-menu-item key="ALL">全部同步</a-menu-item>
@@ -25,6 +27,14 @@
             </a-menu>
           </template>
         </a-dropdown>
+        <a-button
+          v-if="canEdit"
+          :loading="syncingSource === HISTORY_SOURCE"
+          :disabled="syncing"
+          @click="confirmHistorySync"
+        >
+          同步历史活动
+        </a-button>
         <new-button v-if="hasPermission('lol:calendar:activity:add')" @click="modal?.open()" />
       </a-space>
     </template>
@@ -246,10 +256,40 @@ onActivated(() => {
 onDeactivated(stopClock)
 onUnmounted(stopClock)
 
-const syncing = ref(false)
+const HISTORY_SOURCE = 'HISTORY'
+const syncingSource = ref('')
+const syncing = computed(() => !!syncingSource.value)
+
+function confirmHistorySync() {
+  if (syncing.value) return
+  Modal.confirm({
+    title: '确认同步历史活动',
+    width: 520,
+    okText: '开始同步',
+    cancelText: '取消',
+    content: h('div', { style: { lineHeight: '1.75' } }, [
+      h('p', { style: { marginBottom: '8px' } }, '本次将按顺序一键同步以下历史活动来源（仅本次手动触发，不进入定时任务）：'),
+      h('ul', { style: { paddingLeft: '18px', marginBottom: '10px' } }, [
+        h('li', '心悦巅峰榜：全部历史期次'),
+        h('li', '官网普通活动与商城特惠：全部已结束活动（不限时间，按列表日期全天导入，不抓取详情页）'),
+        h(
+          'li',
+          '掌盟已结束活动：端游、云顶、手游、金铲铲四条游戏线，仅同步官方外链活动（自动跳过社区帖与视频），并为重合活动补充掌盟封面'
+        )
+      ]),
+      h(
+        'p',
+        { style: { marginBottom: 0, color: 'rgba(0, 0, 0, 0.45)', fontSize: '12px' } },
+        '说明：不覆盖已加字段锁的人工修改，已删除或人工下架的活动不会自动恢复。'
+      )
+    ]),
+    onOk: () => sync(HISTORY_SOURCE)
+  })
+}
+
 function sync(source: string) {
   if (syncing.value) return
-  syncing.value = true
+  syncingSource.value = source
   doRequest(syncActivities(source), {
     onSuccess: ({ data }) => {
       reload()
@@ -277,7 +317,7 @@ function sync(source: string) {
       })
     },
     onFinally: () => {
-      syncing.value = false
+      syncingSource.value = ''
     }
   })
 }
