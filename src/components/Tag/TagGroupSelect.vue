@@ -5,6 +5,7 @@
       mode="multiple"
       allow-clear
       show-search
+      :virtual="false"
       :disabled="disabled"
       :placeholder="placeholder"
       :max-tag-count="maxTagCount"
@@ -12,7 +13,7 @@
       class="tag-group-select"
       @update:value="onChange"
     >
-      <a-select-opt-group v-for="group in visibleGroups" :key="group.id">
+      <a-select-opt-group v-for="group in visibleGroups" :key="'group-' + group.id">
         <template #label>
           <span class="group-header">
             <span>{{ group.name }}</span>
@@ -22,7 +23,7 @@
         </template>
         <a-select-option
           v-for="tag in group.tags"
-          :key="tag.id"
+          :key="'tag-' + tag.id"
           :value="tag.id"
           :disabled="isOptionDisabled(group, tag)"
           :search-text="group.name + ' ' + tag.name"
