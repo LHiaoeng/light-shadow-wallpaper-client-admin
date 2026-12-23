@@ -7,7 +7,8 @@ export const syncSources: Record<string, string> = {
   TFT_SUMMONING_CENTER: '云顶召唤中心',
   XINYUE_GALA: '心悦巅峰盛典',
   XINYUE_HISTORY: '心悦巅峰榜',
-  LOL_WEBSITE: '官网活动中心'
+  LOL_WEBSITE: '官网活动中心',
+  MLOL_ACTIVITY: '掌盟活动中心'
 }
 export const sources: Record<string, string> = { MANUAL: '人工录入', ...syncSources }
 export const statuses = { DRAFT: '草稿', PUBLISHED: '已发布', OFFLINE: '已下架' }
