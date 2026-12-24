@@ -63,7 +63,7 @@ import SysDictFormModal from '@/views/system/dict/SysDictFormModal.vue'
 import SysDictItemModal from '@/views/system/dict/SysDictItemModal.vue'
 import { DictTag } from '@/components/Dict'
 import { NewButton, DeleteTextButton } from '@/components/Button'
-import { OperationGroup } from '@/components/Operation'
+import { useDictStore } from '@/stores/dict-store'
 
 defineOptions({ name: 'SysDictPage' })
 
@@ -105,11 +105,16 @@ const handleEdit = (record: SysDictPageVO) => {
   sysDictFormModalRef.value?.open(FormAction.UPDATE, record)
 }
 
-/* 编辑字典 */
+const dictStore = useDictStore()
+
+/* 刷新字典 Hash */
 const handleRefresh = (record: SysDictPageVO) => {
   doRequest(refreshHash(record.id), {
     successMessage: '刷新Hash成功！',
-    onSuccess: () => reloadTable()
+    onSuccess: () => {
+      dictStore.refreshDict(record.code)
+      reloadTable()
+    }
   })
 }
 

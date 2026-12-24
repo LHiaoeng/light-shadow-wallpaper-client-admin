@@ -28,13 +28,15 @@
       <template #label>
         <span>
           排序
-          <a-tooltip title="升序，数值越小优先级越高"> <exclamation-circle-outlined /> </a-tooltip>
+          <a-tooltip title="展示顺序槽位（升序，越小越靠前；留空追加末尾，超出范围自动收敛并顺延重排）">
+            <exclamation-circle-outlined />
+          </a-tooltip>
         </span>
       </template>
       <a-input-number
         v-model:value="formModel.sort"
-        placeholder="排序（升序）"
-        :min="0"
+        placeholder="展示顺序槽位（留空默认末尾）"
+        :precision="0"
         style="width: 70%"
       />
     </a-form-item>
@@ -94,10 +96,7 @@ const formRule = reactive({
   dictCode: [{ required: true, message: '字典标识不能为空！' }],
   name: [{ required: true, message: '请输入文本值!' }],
   value: [{ required: true, message: '请输入数据值!' }],
-  sort: [
-    { required: true, message: '请输入排序值!' },
-    { type: 'number', min: 0, message: '排序值不能小于 0 !' }
-  ]
+  sort: [{ type: 'number', message: '请输入整数顺序槽位!' }]
 })
 
 // 表单的提交请求
@@ -128,10 +127,11 @@ const showTable = () => {
 }
 
 defineExpose({
-  create(dictCode: string) {
+  create(dictCode: string, defaultSort = 1) {
     formAction.value = FormAction.CREATE
     resetFields()
     formModel.dictCode = dictCode
+    formModel.sort = Math.max(1, defaultSort)
   },
   update(record?: SysDictItemPageVO) {
     formAction.value = FormAction.UPDATE

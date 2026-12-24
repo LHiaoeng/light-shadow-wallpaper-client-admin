@@ -69,6 +69,9 @@ import AnnouncementRibbon from '@/components/Notify/AnnouncementRibbon.vue'
 import useAdminWebSocket from '@/hooks/websocket'
 import router from '@/router'
 import { emitter } from '@/hooks/mitt'
+import { useDictStore } from '@/stores/dict-store'
+import { extractDictChangeCode } from '@/stores/dict-cache-sync'
+import type { DictChangeMessage } from '@/api/system/dict/types'
 import type { RouteRecordNormalized } from 'vue-router'
 
 // 开启 websocket
@@ -118,15 +121,25 @@ const routes = ref<RouteRecordNormalized[]>([])
 function setRoutes() {
   return (routes.value = router.getRoutes())
 }
+const dictStore = useDictStore()
+const handleDictChange = (payload: DictChangeMessage) => {
+  const dictCode = extractDictChangeCode(payload)
+  if (dictCode) {
+    dictStore.refreshDict(dictCode)
+  }
+}
+
 setRoutes()
 const openSettingDrawer = () => {
   settingDrawerCollapse.value = true
 }
 emitter.on('switch-language', setRoutes)
 emitter.on('open-setting-drawer', openSettingDrawer)
+emitter.on('dict-change', handleDictChange)
 onUnmounted(() => {
   emitter.off('switch-language', setRoutes)
   emitter.off('open-setting-drawer', openSettingDrawer)
+  emitter.off('dict-change', handleDictChange)
 })
 
 const toHome = () => {
